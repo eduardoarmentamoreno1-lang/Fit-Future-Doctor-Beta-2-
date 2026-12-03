@@ -2596,7 +2596,7 @@ function pintaLogin(modo, aviso){
     h = atras + '<h1 class="bv-t">FitFuture <span>Doctor</span></h1><p class="bv-p">Entra con el correo con el que te registraste.</p>' +
       '<form id="fLogin" autocomplete="on" novalidate>' + campo("lCorreo", "Correo", "email", 'autocomplete="username" inputmode="email"') +
       campo("lClave", "Clave", "password", 'autocomplete="current-password"') + '<button class="bv-btn p" type="submit" style="margin-top:22px">Entrar</button>' + est + '</form>' +
-      '<p class="bv-links">¿Ya te autorizaron? <a id="bAct">Activa tu acceso</a><br>¿Aún no tienes cuenta? <a id="bSol">Quiero mi plan</a><br><a href="coach.html" style="text-decoration:none">Soy coach · Ir al panel</a> · <a id="bDemo">Explorar demo</a><br><small>¿Olvidaste tu clave? Pídele a tu coach que te reactive el acceso.</small></p>';
+      '<p class="bv-links">¿Ya te autorizaron? <a id="bAct">Activa tu acceso</a><br>¿Aún no tienes cuenta? <a id="bSol">Quiero mi plan</a><br><small>¿Olvidaste tu clave? Pídele a tu coach que te reactive el acceso.</small></p>';
   } else if (modo === "activar"){
     h = atras + '<h1 class="bv-t">Activa<br><span>tu acceso</span></h1><p class="bv-p">Pon tu correo, el código que te llegó y crea tu propia clave. Tu coach no la ve.</p>' +
       '<form id="fLogin" novalidate>' + campo("lCorreo", "Correo", "email", 'autocomplete="username" inputmode="email"') +
