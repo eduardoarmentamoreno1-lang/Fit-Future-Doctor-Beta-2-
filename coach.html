@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fnjhyapebaqqyfxdbtrf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<script src="/vendor/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#07080A;color:#fff;font-family:"Manrope",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -150,7 +150,11 @@ h1 span{color:#5E9BEE}
 .pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;display:inline-block;white-space:nowrap;margin:2px 4px 2px 0}
 .p-r{background:#3A1712;color:#FF8A80}.p-a{background:#2A1D10;color:#F0A54B}.p-g{background:#123A22;color:#7EE2A1}.p-n{background:#161A20;color:#AFB8C4}
 .tb{margin-top:14px;background:#101317;border:1px solid #1C2129;border-radius:14px;overflow:auto}
-.row{display:grid;grid-template-columns:minmax(170px,1.6fr) .8fr 1fr 1fr minmax(180px,1.9fr) .8fr;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid #1A1F26;font-size:13px;font-weight:600;color:#C9D1D9;min-width:860px}
+.pgch{display:flex;gap:8px}.pgch button{flex:1;text-align:left;border:1.5px solid #242A33;border-radius:11px;padding:10px 12px;background:#161A20;color:#fff;font:800 12.5px Manrope,system-ui,sans-serif;cursor:pointer}
+.pgch button small{display:block;color:#8B949E;font-weight:600;font-size:11px;margin-top:2px}.pgch button.on{border-color:#5E9BEE;background:#0F2442}
+.pgin{width:100%;height:40px;border-radius:10px;background:#161A20;border:1.5px solid #242A33;padding:0 12px;color:#E6EDF3;font:700 13px Manrope,system-ui,sans-serif;outline:none;color-scheme:dark}
+.pgin:focus{border-color:#5E9BEE}
+.row{display:grid;grid-template-columns:minmax(170px,1.6fr) .8fr 1fr 1fr 1.1fr minmax(180px,1.9fr) .8fr;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid #1A1F26;font-size:13px;font-weight:600;color:#C9D1D9;min-width:980px}
 .row.h{border-top:0;font-size:9.5px;font-weight:800;letter-spacing:1.3px;color:#5B636D;text-transform:uppercase}
 button.row{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;font-family:Manrope,system-ui,sans-serif}
 button.row:hover{background:#13171D}
@@ -241,7 +245,7 @@ function demoIni(){
       edad: 27, sexo: "Mujer", estatura_cm: 165, peso_kg: 63.5, objetivo: "Recomposición corporal", nivel: "Intermedio",
       dias_semana: 4, horario: "Mañana (7:00 – 8:30)", equipo: "Gimnasio completo",
       lesiones: "Ninguna lesión actual (molestia leve en rodilla izquierda hace 1 año, ya recuperada).",
-      alerta_salud: false, estado: "activo", semanas: 12, inicio: fAgo(14),
+      alerta_salud: false, estado: "activo", semanas: 8, inicio: fAgo(14),
       entrevista: [
         { sec: "Tu objetivo", items: [["¿Qué quieres lograr?", "Recomposición corporal, fortalecer glúteo y mejorar energía diaria"], ["¿Por qué ahora?", "Quiero constancia con un plan estructurado adaptado a mi horario"]] },
         { sec: "Tu historia", items: [["Experiencia entrenando", "Intermedio · ~1 año constante en gimnasio"], ["Lesiones o cirugías", "Ninguna lesión actual"]] },
@@ -436,7 +440,7 @@ function aviso(txt, mal){ const t = document.createElement("div"); t.className =
 
 // ---- entrar ----
 function pintaLogin(msg){
-  app.innerHTML = '<div class="login"><div class="mark" style="text-align:center">FitFuture <span>Doctor</span></div><h1 style="text-align:center">Panel del <span>coach</span></h1>' +
+  app.innerHTML = '<div class="login"><div class="mark" style="text-align:center">FitFuture <span>Doctor</span> <span style="color:#FF8A80">· beta</span></div><h1 style="text-align:center">Panel del <span>coach</span></h1>' +
     '<form id="f" novalidate><div class="c-campo"><label for="c">Correo</label><input class="in" id="c" type="email" autocomplete="username"></div>' +
     '<div class="c-campo"><label for="k">Clave</label><input class="in" id="k" type="password" autocomplete="current-password"></div>' +
     '<button class="b p" style="width:100%;margin-top:20px;padding:15px">Entrar</button><div class="est' + (msg ? ' mal' : '') + '" id="e">' + esc(msg || "") + '</div></form>' +
@@ -1050,22 +1054,37 @@ const isoDe = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
 const nKg = v => v == null || v === "" ? null : Number(v);
 const fmt = n => String(Math.round(n * 10) / 10);
 
+// Supabase entrega máximo 1,000 filas por consulta: se piden por páginas hasta traer todo
+async function todas(path){
+  const out = [];
+  for (let i = 0; ; i += 1000){
+    const r = await sb(path, { headers: { "Range-Unit": "items", Range: i + "-" + (i + 999) } });
+    if (!r.ok) return { ok: false, status: r.status, data: out };
+    out.push.apply(out, r.data || []);
+    if (!r.data || r.data.length < 1000) return { ok: true, status: r.status, data: out };
+  }
+}
+const desde = dias => encodeURIComponent(new Date(Date.now() - dias * 864e5).toISOString());
+const SERIES_COLS = "select=cliente_id,semana,dia,ejercicio,peso,reps,rir,notas,actualizado_en&order=actualizado_en.desc,cliente_id,semana,dia,ejercicio";
+
 async function abreAsesorados(){
   main().innerHTML = '<div class="fi"><div class="vacio2">Cargando tus asesorados…</div></div>';
   try {
+    // la lista solo necesita lo reciente; la ficha trae el historial completo de esa persona al abrirla
     const rs = await Promise.all([
       sb("/rest/v1/perfiles?rol=eq.cliente&select=*&order=nombre"),
       sb("/rest/v1/planes_dias?select=cliente_id,nombre,etiqueta,orden,planes_ejercicios(nombre,series,rep_min,rep_max,rir,orden)&order=orden&planes_ejercicios.order=orden"),
-      sb("/rest/v1/series_registros?select=cliente_id,semana,dia,ejercicio,peso,reps,rir,notas,actualizado_en&order=actualizado_en.desc&limit=20000"),
-      sb("/rest/v1/checkins?select=*&order=semana"),
-      sb("/rest/v1/checkin_respuestas?select=*"),
-      sb("/rest/v1/cardio_registros?select=*&order=fecha.desc&limit=5000"),
+      todas("/rest/v1/series_registros?" + SERIES_COLS + "&actualizado_en=gte." + desde(35)),
+      todas("/rest/v1/checkins?select=*&order=semana,cliente_id&actualizado_en=gte." + desde(120)),
+      todas("/rest/v1/checkin_respuestas?select=*&order=cliente_id,semana"),
+      todas("/rest/v1/cardio_registros?select=*&order=fecha.desc,cliente_id,id&fecha=gte." + desde(35).slice(0, 10)),
       sb("/rest/v1/cardio_programado?select=*"),
-      sb("/rest/v1/cardio_meta?select=*")]);
+      sb("/rest/v1/cardio_meta?select=*"),
+      todas("/rest/v1/pagos?select=*&order=cliente_id,cubre_hasta.desc,creado_en.desc")]);
     if (rs[0].status === 401) return salir();
     if (!rs[0].ok) throw new Error("perfiles");
     const por = (r, k) => { const m = {}; (r.ok ? r.data : []).forEach(x => (m[x[k || "cliente_id"]] = m[x[k || "cliente_id"]] || []).push(x)); return m; };
-    A = { cli: rs[0].data.slice(), dias: por(rs[1]), series: por(rs[2]), ck: por(rs[3]), resp: por(rs[4]), car: por(rs[5]), cprog: por(rs[6]), cmeta: por(rs[7]), faltaResp: !rs[4].ok };
+    A = { cli: rs[0].data.slice(), dias: por(rs[1]), series: por(rs[2]), ck: por(rs[3]), resp: por(rs[4]), car: por(rs[5]), cprog: por(rs[6]), cmeta: por(rs[7]), faltaResp: !rs[4].ok, completo: {}, pagos: por(rs[8]), faltaPagos: !rs[8].ok };
     aseguraDemo(false).forEach(dm => {
       if (dm && dm.activo && !A.cli.some(x => x.id === dm.cli.id)){
         const did = dm.cli.id;
@@ -1084,8 +1103,27 @@ async function abreAsesorados(){
       }
     });
     A.cli.forEach(c => c._ = calcula(c));
-    if (fichaId && A.cli.some(c => c.id === fichaId)) pintaFicha(); else { fichaId = null; pintaLista(); }
+    if (fichaId && A.cli.some(c => c.id === fichaId)) abreFicha(fichaId); else { fichaId = null; pintaLista(); }
   } catch(e){ main().innerHTML = '<div class="fi"><div class="vacio">No se pudo cargar. Revisa tu internet y vuelve a entrar a Asesorados.</div></div>'; }
+}
+
+// al abrir una ficha: todo su historial (la lista solo trajo las últimas semanas)
+async function abreFicha(id){
+  fichaId = id;
+  const c = A.cli.find(x => x.id === id);
+  if (c && !isDemo(id) && !A.completo[id]){
+    main().innerHTML = '<div class="fi"><div class="vacio2">Cargando el historial de ' + esc(nomCli(c)) + '…</div></div>';
+    try {
+      const [se, ck, ca] = await Promise.all([
+        todas("/rest/v1/series_registros?" + SERIES_COLS + "&cliente_id=eq." + id),
+        todas("/rest/v1/checkins?select=*&order=semana&cliente_id=eq." + id),
+        todas("/rest/v1/cardio_registros?select=*&order=fecha.desc,id&cliente_id=eq." + id)]);
+      if (!se.ok || !ck.ok || !ca.ok) throw new Error("historial");
+      A.series[id] = se.data; A.ck[id] = ck.data; A.car[id] = ca.data; A.completo[id] = true;
+      c._ = calcula(c);
+    } catch(e){ aviso("No se pudo traer todo su historial; ves solo las últimas semanas.", true); }
+  }
+  if (fichaId === id) pintaFicha();
 }
 
 // todo lo que se calcula de un asesorado
@@ -1110,19 +1148,40 @@ function calcula(c){
   const al = [];
   ck.filter(x => x.molestias === "Sí").forEach(x => { const r = respDe(x.semana); if (!r || r.actualizado_en < x.actualizado_en) al.push({ n: "r", t: "Molestia sin responder (semana " + x.semana + ")", tab: "ck", w: x.semana }); });
   if (c.estado !== "pausado" && dias.length){
-    if (diasSin == null && sem > 1) al.push({ n: "r", t: "Aún no registra ningún entreno" });
+    if (diasSin == null && sem > 1) al.push({ n: "r", t: A.completo[id] || isDemo(id) ? "Aún no registra ningún entreno" : "Sin entrenos en las últimas 5 semanas" });
     else if (diasSin != null && diasSin >= 5) al.push({ n: "r", t: "Sin entrenar " + diasSin + " días" });
   }
   if (sem > 1 && !ckDe(sem - 1)) al.push({ n: "a", t: "Sin check-in de la semana " + (sem - 1), tab: "ck", w: sem - 1 });
   ck.filter(x => x.molestias !== "Sí" && x.comentarios && !respDe(x.semana) && x.semana >= sem - 1).forEach(x => al.push({ n: "a", t: "Check-in de la semana " + x.semana + " sin responder", tab: "ck", w: x.semana }));
+  if (c.estado !== "pausado" && !isDemo(id)){
+    const pg = pagoDe(c);
+    if (pg.hasta && pg.dias < 0) al.push({ n: "r", t: "Pago vencido hace " + (-pg.dias) + (pg.dias === -1 ? " día" : " días"), tab: "pag" });
+    else if (pg.hasta && pg.dias <= 3) al.push({ n: "a", t: pg.dias === 0 ? "Pago vence hoy" : "Pago vence en " + pg.dias + (pg.dias === 1 ? " día" : " días"), tab: "pag" });
+  }
   const estancados = progreso.filter(x => x.est);
   const mejor = progreso.filter(x => x.dif > 0).sort((a, b) => b.dif - a.dif);
   return { sem: sem, nd: dias.length, hechos: hechosEn(sem), hechosEn: hechosEn, ultimo: ultimo, diasSin: diasSin, ckDe: ckDe, respDe: respDe, hist: hist,
            progreso: progreso, estancados: estancados, mejor: mejor, al: al, atencion: al.length > 0, ck: ck, car: car };
 }
 
+// pagos: hasta cuándo cubre el último y cuántos días faltan (negativo = vencido)
+const masMes = iso => { const d = new Date(iso + "T12:00"), dia = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() < dia) d.setDate(0); return isoDe(d); };
+function pagoDe(c){
+  const l = (A.pagos && A.pagos[c.id]) || [], hasta = l.reduce((m, x) => x.cubre_hasta > m ? x.cubre_hasta : m, "");
+  return { lista: l, hasta: hasta, dias: hasta ? Math.round((new Date(hasta + "T12:00") - new Date(isoDe(new Date()) + "T12:00")) / 864e5) : null };
+}
+function pillPago(c){
+  if (c.estado === "pausado") return '<span class="pill p-n">Pausado</span>';
+  if (isDemo(c.id)) return '<span class="pill p-n">Demo</span>';
+  const p = pagoDe(c), f = p.hasta ? new Date(p.hasta + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "";
+  if (!p.hasta) return '<span class="pill p-n">Sin pagos</span>';
+  if (p.dias < 0) return '<span class="pill p-r">Vencido hace ' + (-p.dias) + (p.dias === -1 ? ' día' : ' días') + '</span>';
+  if (p.dias <= 3) return '<span class="pill p-a">' + (p.dias === 0 ? 'Vence hoy' : 'Vence en ' + p.dias + (p.dias === 1 ? ' día' : ' días')) + '</span>';
+  return '<span class="pill p-g">Al día · ' + esc(f) + '</span>';
+}
+
 function pintaLista(){
-  const L = A.cli, act = L.filter(c => c.estado !== "pausado");
+  const L = A.cli, act = L.filter(c => c.estado !== "pausado" && !isDemo(c.id));   // los demos se ven en la lista pero no cuentan
   const tot = act.reduce((t, c) => t + c._.nd, 0), hech = act.reduce((t, c) => t + Math.min(c._.nd, c._.hechos), 0);
   const ckRec = act.filter(c => c._.ckDe(c._.sem)).length, nAt = act.filter(c => c._.atencion).length, sinCk = act.filter(c => c._.sem > 1 && !c._.ckDe(c._.sem - 1)).length;
   let items = L.filter(c => filtroA === "pausados" ? c.estado === "pausado" : c.estado !== "pausado")
@@ -1135,12 +1194,13 @@ function pintaLista(){
       '<input class="busca" id="aBus" placeholder="Buscar por nombre o correo" value="' + esc(buscaA) + '">' +
       (hayDemo ? '<button class="bt sm" id="aDemoReset">Reiniciar demos</button>' : '<button class="bt" id="aDemo">+ Usuarios demo</button>') +
       '<button class="bt" id="aAct">Actualizar</button></div>' +
+    (A.faltaPagos ? '<div class="vacio" style="text-align:left">Falta correr <b>10_pagos_y_pausa.sql</b> en Supabase: sin él no hay pagos ni pausa.</div>' : '') +
     (A.faltaResp ? '<div class="vacio" style="text-align:left">Falta correr <b>06_seguimiento.sql</b> en Supabase: sin él no puedes responder check-ins.</div>' : '') +
     '<div class="kp"><div><b>' + act.length + '</b><span>Activos</span></div><div><b>' + hech + '/' + tot + '</b><span>Entrenamientos esta semana</span></div>' +
       '<div><b>' + ckRec + '/' + act.length + '</b><span>Check-ins de esta semana</span></div><div><b class="' + (nAt ? 'am' : '') + '">' + nAt + '</b><span>Necesitan tu atención</span></div></div>' +
     '<div class="fil">' + [["todos", "Todos", 0], ["atencion", "Necesitan atención", nAt], ["sinck", "Sin check-in", sinCk], ["pausados", "Pausados", 0]].map(([k, t, n]) =>
       '<button class="fch' + (filtroA === k ? ' on' : '') + '" data-fa="' + k + '">' + t + (n ? '<b>' + n + '</b>' : '') + '</button>').join("") + '</div>' +
-    '<div class="tb"><div class="row h"><div>Asesorado</div><div>Semana</div><div>Entrenos</div><div>Check-in</div><div>Lo importante</div><div>Último registro</div></div>' +
+    '<div class="tb"><div class="row h"><div>Asesorado</div><div>Semana</div><div>Entrenos</div><div>Check-in</div><div>Pago</div><div>Lo importante</div><div>Último registro</div></div>' +
     (items.length ? items.map(c => {
       const x = c._, ckS = x.ckDe(x.sem);
       const imp = x.al.length ? x.al.slice(0, 2).map(a => '<span class="pill p-' + a.n + '">' + esc(a.t) + '</span>').join("")
@@ -1149,14 +1209,14 @@ function pintaLista(){
         '<div>Sem ' + x.sem + (c.semanas ? ' de ' + c.semanas : '') + '</div>' +
         '<div class="dots">' + (x.nd ? Array.from({ length: x.nd }, (_, i) => '<i class="' + (i < x.hechos ? 'ok' : '') + '"></i>').join("") : '<span class="gr">Sin plan</span>') + '</div>' +
         '<div>' + (ckS ? '<span class="pill p-g">Enviado ' + esc(fCorta(ckS.actualizado_en).split(",")[0]) + '</span>' : '<span class="pill p-a">Falta</span>') + '</div>' +
-        '<div>' + imp + '</div><div class="gr">' + hace(x.ultimo) + '</div></button>';
+        '<div>' + pillPago(c) + '</div><div>' + imp + '</div><div class="gr">' + hace(x.ultimo) + '</div></button>';
     }).join("") : '<div class="vacio2">' + (L.length ? 'Nadie en este filtro.' : 'Todavía no tienes asesorados con cuenta.') + '</div>') + '</div></div>';
   $("aAct").onclick = abreAsesorados;
   if ($("aDemo")) $("aDemo").onclick = () => { aseguraDemo(true); abreAsesorados(); aviso("Usuarios demo creados"); };
   if ($("aDemoReset")) dosToques($("aDemoReset"), "Otra vez para reiniciar", async () => { aseguraDemo(true); abreAsesorados(); aviso("Usuarios demo reiniciados"); });
   $("aBus").oninput = ev => { buscaA = ev.target.value; const pos = ev.target.selectionStart; pintaLista(); const b = $("aBus"); b.focus(); b.setSelectionRange(pos, pos); };
   main().querySelectorAll("[data-fa]").forEach(b => b.onclick = () => { filtroA = b.dataset.fa; pintaLista(); });
-  main().querySelectorAll("[data-ci]").forEach(b => b.onclick = () => { fichaId = b.dataset.ci; tabF = "res"; semCk = 0; pintaFicha(); window.scrollTo(0, 0); });
+  main().querySelectorAll("[data-ci]").forEach(b => b.onclick = () => { tabF = "res"; semCk = 0; window.scrollTo(0, 0); abreFicha(b.dataset.ci); });
 }
 
 // línea simple en SVG (peso, cintura…)
@@ -1182,16 +1242,82 @@ function pintaFicha(){
   const sub = [c.objetivo, c.nivel, x.nd ? x.nd + " días" : "sin plan", "semana " + x.sem + (c.semanas ? " de " + c.semanas : ""), c.inicio ? "desde " + new Date(c.inicio + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : ""].filter(Boolean);
   const wa = String(c.whatsapp || "").replace(/\D/g, "");
   main().innerHTML = '<div class="fi"><div class="ed-hd"><button class="bt sm" id="fVol">← Asesorados</button><div class="av">' + esc(iniciales(nomCli(c))) + '</div><div><h1>' + esc(nomCli(c)) + '</h1><div class="ed-sub" style="padding-left:0">' + sub.map(esc).join(" · ") + '</div></div><div class="fl"></div>' +
-      '<span class="pill ' + (c.estado === "pausado" ? 'p-n">Pausado' : 'p-g">Activo') + '</span>' +
+      pillPago(c) +
+      (isDemo(c.id) ? '' : '<button class="bt r" id="fPausa">' + (c.estado === "pausado" ? 'Reactivar acceso' : 'Pausar acceso') + '</button>') +
       (wa ? '<a class="bt" href="https://wa.me/' + wa + '" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>' : '') +
-      '<button class="bt" id="fVal">Valoración inicial</button><button class="bt p" id="fPlan">Editar plan</button></div>' +
-    '<div class="tabs2">' + [["res", "Resumen"], ["ent", "Entrenamiento"], ["ck", "Check-ins"], ["car", "Cardio"], ["val", "Valoración"]].map(([k, t]) =>
+      '<button class="bt" id="fVal">Valoración inicial</button><button class="bt" id="fPlan">Editar plan</button>' + (isDemo(c.id) ? '' : '<button class="bt p" id="fPago">Registrar pago</button>') + '</div>' +
+    '<div class="tabs2">' + [["res", "Resumen"], ["ent", "Entrenamiento"], ["ck", "Check-ins"], ["car", "Cardio"], ["pag", "Pagos"], ["val", "Valoración"]].map(([k, t]) =>
       '<button data-tf="' + k + '"' + (tabF === k ? ' class="on"' : '') + '>' + t + (k === "ck" && nAl ? '<em>' + nAl + '</em>' : '') + '</button>').join("") + '</div><div id="fCont"></div></div>';
   $("fVol").onclick = () => { fichaId = null; pintaLista(); };
   $("fVal").onclick = () => { tabF = "val"; pintaFicha(); };
   $("fPlan").onclick = () => irA("plan", c.id);
+  if ($("fPago")) $("fPago").onclick = () => { tabF = "pag"; pintaFicha(); };
+  if ($("fPausa")) dosToques($("fPausa"), c.estado === "pausado" ? "Otra vez: " + primer(c) + " vuelve a entrar" : "Otra vez: " + primer(c) + " ya no podrá entrar", () => cambiaEstado(c, c.estado === "pausado" ? "activo" : "pausado"));
   main().querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { tabF = b.dataset.tf; pintaFicha(); });
-  ({ res: fResumen, ent: fEntreno, ck: fCheckins, car: fCardio, val: fValoracion })[tabF](c, $("fCont"));
+  ({ res: fResumen, ent: fEntreno, ck: fCheckins, car: fCardio, pag: fPagos, val: fValoracion })[tabF](c, $("fCont"));
+}
+
+async function cambiaEstado(c, estado){
+  const r = await sb("/rest/v1/perfiles?id=eq." + c.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { estado: estado } }).catch(() => null);
+  if (!r || !r.ok) return aviso("No se pudo cambiar. Revisa tu internet e intenta otra vez.", true), false;
+  c.estado = estado; c._ = calcula(c); pintaFicha();
+  aviso(estado === "pausado" ? primer(c) + " quedó en pausa" : primer(c) + " ya puede entrar");
+  return true;
+}
+
+const PLANES_P = { entrenamiento: { t: "Entrenamiento", m: 500 }, macros: { t: "Entrenamiento + calorías/macros", m: 750 } };
+function fPagos(c, L){
+  if (isDemo(c.id)){ L.innerHTML = '<div class="vacio">Los usuarios demo no tienen pagos.</div>'; return; }
+  if (A.faltaPagos){ L.innerHTML = '<div class="vacio">Falta correr <b>10_pagos_y_pausa.sql</b> en Supabase.</div>'; return; }
+  const pg = pagoDe(c), hoy = isoDe(new Date());
+  const ult = pg.lista[0], f0 = { plan: ult ? ult.plan : "entrenamiento" };
+  const fmtF = iso => new Date(iso + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+  const total = pg.lista.reduce((t, x) => t + Number(x.monto), 0);
+  L.innerHTML = '<div class="gr2"><div class="cd"><div class="lb2">Registrar pago</div>' +
+      '<div class="pgch">' + Object.keys(PLANES_P).map(k => '<button data-pp="' + k + '"' + (f0.plan === k ? ' class="on"' : '') + '>' + PLANES_P[k].t + '<small>$' + PLANES_P[k].m + ' / mes</small></button>').join("") + '</div>' +
+      '<div class="g2" style="margin-top:12px"><div><div class="lb2">Fecha del pago</div><input class="pgin" id="pgF" type="date" value="' + hoy + '"></div>' +
+        '<div><div class="lb2">Cubre hasta</div><input class="pgin" id="pgH" type="date"></div></div>' +
+      '<div class="g2" style="margin-top:10px"><div><div class="lb2">Monto (MXN)</div><input class="pgin" id="pgM" type="number" min="1" inputmode="numeric"></div>' +
+        '<div><div class="lb2">Nota (opcional)</div><input class="pgin" id="pgN" maxlength="300" placeholder="Transferencia · referencia"></div></div>' +
+      '<div class="acc2"><div class="fl"></div><button class="bt p" id="pgOk">Guardar pago</button></div>' +
+      '<p class="nota2">"Cubre hasta" se llena solo: un mes después de donde terminaba su pago anterior (o de hoy, si ya venció). ' + (c.estado === "pausado" ? 'Al guardar, se reactiva su acceso.' : '') + '</p></div>' +
+    '<div class="cd"><div class="lb2">Historial</div>' +
+      (pg.lista.length ? '<div class="ses h" style="grid-template-columns:1fr .8fr 1.3fr 1fr 34px;min-width:0"><div>Pagó</div><div>Monto</div><div>Plan</div><div>Cubre hasta</div><div></div></div>' +
+        pg.lista.map(x => '<div class="ses" style="grid-template-columns:1fr .8fr 1.3fr 1fr 34px;min-width:0"><div>' + esc(fmtF(x.fecha)) + '</div><div><b>$' + esc(Number(x.monto).toLocaleString("es-MX")) + '</b></div>' +
+          '<div>' + esc((PLANES_P[x.plan] || {}).t || x.plan) + (x.nota ? '<br><small class="gr">' + esc(x.nota) + '</small>' : '') + '</div><div>' + esc(fmtF(x.cubre_hasta)) + '</div>' +
+          '<div><button class="bt sm r" data-pdel="' + x.id + '" aria-label="Quitar pago">✕</button></div></div>').join("") +
+        '<div class="lb2" style="margin-top:14px">Total cobrado</div><div style="font:400 30px Anton,sans-serif">$' + total.toLocaleString("es-MX") + ' <small style="font:700 13px Manrope,system-ui;color:#8B949E">en ' + pg.lista.length + (pg.lista.length === 1 ? ' pago' : ' pagos') + '</small></div>'
+        : '<div class="vacio2">Todavía no registras pagos de ' + esc(primer(c)) + '.</div>') + '</div></div>';
+  let plan = f0.plan;
+  const sugiere = () => {
+    const fecha = $("pgF").value || hoy, base = pg.hasta && pg.hasta >= fecha ? pg.hasta : fecha;
+    $("pgH").value = masMes(base); $("pgM").value = PLANES_P[plan].m;
+  };
+  sugiere();
+  L.querySelectorAll("[data-pp]").forEach(b => b.onclick = () => { plan = b.dataset.pp; L.querySelectorAll("[data-pp]").forEach(x => x.classList.toggle("on", x === b)); $("pgM").value = PLANES_P[plan].m; });
+  $("pgF").onchange = sugiere;
+  $("pgOk").onclick = async () => {
+    const fecha = $("pgF").value, hasta = $("pgH").value, monto = Number($("pgM").value);
+    if (!fecha) return aviso("Pon la fecha del pago.", true);
+    if (!hasta || hasta < fecha) return aviso('"Cubre hasta" tiene que ser después de la fecha del pago.', true);
+    if (!(monto > 0 && monto < 100000)) return aviso("Revisa el monto.", true);
+    const b = $("pgOk"); b.disabled = true;
+    try {
+      const r = await sb("/rest/v1/pagos", { method: "POST", headers: { Prefer: "return=representation" }, body: { cliente_id: c.id, fecha: fecha, monto: monto, plan: plan, cubre_hasta: hasta, nota: $("pgN").value.trim() } });
+      if (!r.ok || !r.data || !r.data[0]) return aviso("No se guardó el pago: " + ((r.data && r.data.message) || "intenta otra vez") + ".", true);
+      (A.pagos[c.id] = A.pagos[c.id] || []).unshift(r.data[0]);
+      A.pagos[c.id].sort((x, y) => x.cubre_hasta < y.cubre_hasta ? 1 : -1);
+      if (c.estado === "pausado"){ if (!(await cambiaEstado(c, "activo"))) return; }
+      c._ = calcula(c); pintaFicha(); aviso("Pago guardado · cubre hasta " + fmtF(hasta));
+    } catch(e){ aviso("Sin señal. El pago no se guardó.", true); }
+    finally { const bb = $("pgOk"); if (bb) bb.disabled = false; }
+  };
+  L.querySelectorAll("[data-pdel]").forEach(b => dosToques(b, "¿Quitar?", async () => {
+    const r = await sb("/rest/v1/pagos?id=eq." + b.dataset.pdel, { method: "DELETE" }).catch(() => null);
+    if (!r || !r.ok) return aviso("No se pudo quitar. Intenta otra vez.", true);
+    A.pagos[c.id] = (A.pagos[c.id] || []).filter(x => x.id !== b.dataset.pdel);
+    c._ = calcula(c); pintaFicha(); aviso("Pago quitado");
+  }));
 }
 
 function fResumen(c, L){
@@ -1351,54 +1477,11 @@ function fValoracion(c, L){
 
 // ---- BIBLIOTECA / BITÁCORA DE EJERCICIOS ----
 let BIB = [], bibBus = "";
-const BIB_K = "ffdcoach-bibmeta";
-const BIB_SEED = [
-  { nombre: "Barbell Glute Bridge", musculo: "Glúteo", descanso: "2-3 min", notas: "", video_url: "" },
-  { nombre: "Goblet Squat", musculo: "Cuádriceps", descanso: "2-3 min", notas: "", video_url: "" },
-  { nombre: "Lying Leg Curl", musculo: "Isquiotibiales", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Leg Press Calf Raise", musculo: "Pantorrilla", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Cable Crunch", musculo: "Abdomen", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Chest Supported DB Row", musculo: "Espalda", descanso: "2-3 min", notas: "", video_url: "" },
-  { nombre: "DB Flat Bench Press", musculo: "Pecho", descanso: "2-3 min", notas: "", video_url: "" },
-  { nombre: "DB Lateral Raise", musculo: "Deltoide lateral", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Face Pull", musculo: "Deltoide posterior", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Rope Triceps Extension", musculo: "Tríceps", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Cable Curl", musculo: "Bíceps", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Cable Glute Kickback", musculo: "Glúteo", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "Leg Extension", musculo: "Cuádriceps", descanso: "1.5-2 min", notas: "", video_url: "" },
-  { nombre: "DB RDL", musculo: "Isquiotibiales", descanso: "2-3 min", notas: "", video_url: "" },
-  { nombre: "Lat Pulldown", musculo: "Espalda", descanso: "2-3 min", notas: "", video_url: "" }
-];
-function leeBibMeta(){
-  try {
-    const raw = localStorage.getItem(BIB_K);
-    if (raw === null){
-      const m = {}; BIB_SEED.forEach(x => m[x.nombre.toLowerCase()] = Object.assign({}, x));
-      localStorage.setItem(BIB_K, JSON.stringify(m));
-      return m;
-    }
-    return JSON.parse(raw || "{}") || {};
-  } catch(e){ return {}; }
-}
-function guardaBibMeta(m){ try { localStorage.setItem(BIB_K, JSON.stringify(m || {})); } catch(e){} }
+// La Bitácora es la tabla "biblioteca" de Supabase: lo que ves aquí es lo que ven tus asesorados
 function fusionaBib(remotos){
-  const meta = leeBibMeta(), map = {};
-  Object.keys(meta).forEach(k => {
-    const x = meta[k];
-    if (x && x.nombre) map[k] = { nombre: x.nombre, musculo: x.musculo || "", descanso: x.descanso || "", notas: x.notas || "", video_url: x.video_url || "" };
-  });
-  (remotos || []).forEach(r => {
-    if (!r || !r.nombre) return;
-    const k = r.nombre.toLowerCase(), loc = map[k] || {};
-    map[k] = {
-      nombre: r.nombre,
-      musculo: r.musculo || loc.musculo || "",
-      descanso: r.descanso || loc.descanso || "",
-      notas: r.notas || loc.notas || "",
-      video_url: r.video_url || loc.video_url || ""
-    };
-  });
-  return Object.values(map).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  return (remotos || []).filter(r => r && r.nombre)
+    .map(r => ({ nombre: r.nombre, musculo: r.musculo || "", descanso: r.descanso || "", notas: r.tecnica || "", video_url: r.video_url || "" }))
+    .sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
 }
 function descansoTxtASeg(txt){
   const t = String(txt || "").trim().toLowerCase();
@@ -1506,12 +1589,11 @@ async function abreBib(){
   try {
     const r = await sb("/rest/v1/biblioteca?select=*&order=nombre");
     if (r.status === 401) return salir();
-    const remotos = r.ok && Array.isArray(r.data) ? r.data : [];
-    BIB = fusionaBib(remotos);
+    if (!r.ok) throw new Error("biblioteca");
+    BIB = fusionaBib(r.data);
     pintaBib();
   } catch(e){
-    BIB = fusionaBib([]);
-    pintaBib();
+    main().innerHTML = '<div class="fi"><div class="vacio">No se pudo cargar la Bitácora. Revisa tu internet y vuelve a entrar.</div></div>';
   }
 }
 
@@ -1631,27 +1713,24 @@ function pintaBib(sqlFallback){
     if (f) await leeArchivo(f);
   };
   const qSql = s => s ? "'" + String(s).replace(/'/g, "''") + "'" : "NULL";
+  const qTxt = s => "'" + String(s || "").replace(/'/g, "''") + "'";   // columnas de texto NOT NULL: vacío en vez de NULL
   const aSql = list =>
-    "ALTER TABLE public.biblioteca\n  ADD COLUMN IF NOT EXISTS musculo text,\n  ADD COLUMN IF NOT EXISTS descanso text,\n  ADD COLUMN IF NOT EXISTS notas text;\n\n" +
-    "INSERT INTO public.biblioteca (nombre, musculo, descanso, notas, video_url)\nVALUES\n" +
-    list.map(x => "  (" + qSql(x.nombre) + ", " + qSql(x.musculo) + ", " + qSql(x.descanso) + ", " + qSql(x.notas) + ", " + qSql(x.video_url) + ")").join(",\n") +
-    "\nON CONFLICT (nombre) DO UPDATE SET musculo = EXCLUDED.musculo, descanso = EXCLUDED.descanso, notas = EXCLUDED.notas, video_url = EXCLUDED.video_url;";
+    "-- Antes corre una vez supabase/07_bitacora.sql\n" +
+    "INSERT INTO public.biblioteca (nombre, musculo, descanso, tecnica, video_url)\nVALUES\n" +
+    list.map(x => "  (" + qSql(x.nombre) + ", " + qTxt(x.musculo) + ", " + qTxt(x.descanso) + ", " + qTxt(x.notas) + ", " + qTxt(x.video_url) + ")").join(",\n") +
+    "\nON CONFLICT (nombre) DO UPDATE SET musculo = EXCLUDED.musculo, descanso = EXCLUDED.descanso, tecnica = EXCLUDED.tecnica, video_url = EXCLUDED.video_url;";
   const sube = async (list) => {
-    const meta = leeBibMeta();
-    list.forEach(x => { meta[x.nombre.toLowerCase()] = { nombre: x.nombre, musculo: x.musculo || "", descanso: x.descanso || "", notas: x.notas || "", video_url: x.video_url || "" }; });
-    guardaBibMeta(meta);
-    BIB = fusionaBib(BIB);
-    const bodyFull = list.map(x => ({ nombre: x.nombre, musculo: x.musculo || null, descanso: x.descanso || null, notas: x.notas || null, video_url: x.video_url || null }));
+    const bodyFull = list.map(x => ({ nombre: x.nombre, musculo: x.musculo || "", descanso: x.descanso || "", tecnica: x.notas || "", video_url: x.video_url || "" }));
     let r = await sb("/rest/v1/biblioteca?on_conflict=nombre", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: bodyFull });
     if (!r.ok){
-      const bodyMin = list.map(x => ({ nombre: x.nombre, video_url: x.video_url || null }));
+      const bodyMin = list.map(x => ({ nombre: x.nombre, tecnica: x.notas || "", video_url: x.video_url || "" }));
       const r2 = await sb("/rest/v1/biblioteca?on_conflict=nombre", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: bodyMin });
       if (r2.ok){
-        aviso("Guardado en bitácora local y videos en Supabase. Para guardar músculo/descanso/notas en la nube corre el SQL.", false);
+        aviso("Se guardaron el video y la técnica. Para guardar músculo y descanso, corre 07_bitacora.sql en Supabase.", false);
         pintaBib(aSql(list));
         return false;
       }
-      aviso("Guardado en este dispositivo. Si quieres subirlo a Supabase, usa el SQL generado abajo.", true);
+      aviso("No se guardó: " + ((r2.data && r2.data.message) || "revisa tu internet") + ". Abajo está el SQL para subirlo a mano.", true);
       pintaBib(aSql(list));
       return false;
     }
@@ -1666,7 +1745,7 @@ function pintaBib(sqlFallback){
         if (!(await sube(list.slice(i, i + 200)))){ ok = false; break; }
       }
       if (ok){ aviso("Listo: " + list.length + " ejercicios importados"); abreBib(); }
-    } catch(e){ aviso("Guardado en este dispositivo (sin señal).", true); pintaBib(aSql(list)); }
+    } catch(e){ aviso("No se guardó (sin señal). Intenta otra vez.", true); }
     finally { if ($("bImp")){ $("bImp").disabled = false; $("bImp").textContent = "Importar"; } }
   };
   $("bAdd").onclick = async () => {
@@ -1692,8 +1771,8 @@ function pintaBib(sqlFallback){
   });
   main().querySelectorAll("[data-bdel]").forEach(b => dosToques(b, "Otra vez", async () => {
     const nom = b.dataset.bdel;
-    const meta = leeBibMeta(); delete meta[nom.toLowerCase()]; guardaBibMeta(meta);
-    await sb("/rest/v1/biblioteca?nombre=eq." + encodeURIComponent(nom), { method: "DELETE" }).catch(() => {});
+    const r = await sb("/rest/v1/biblioteca?nombre=eq." + encodeURIComponent(nom), { method: "DELETE" }).catch(() => null);
+    if (!r || !r.ok) return aviso("No se pudo quitar. Revisa tu internet e intenta otra vez.", true);
     BIB = BIB.filter(x => x.nombre.toLowerCase() !== nom.toLowerCase());
     aviso("Ejercicio quitado"); pintaBib(sqlFallback);
   }));
