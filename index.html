@@ -161,6 +161,24 @@ main{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px}
  padding:13px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);
  display:none;align-items:center;gap:12px;z-index:40;max-width:456px;margin:0 auto;color:#fff}
 .crono.on{display:flex}
+/* estados de cada ejercicio: hecho · recién hecho · sigue · pendiente, con una línea de avance */
+.paso{position:relative;padding-left:36px}
+.paso::before{content:"";position:absolute;left:12px;top:0;bottom:-12px;width:2px;background:var(--k242A33)}
+.paso.ult::before{bottom:0}.paso.hecho::before,.paso.nuevo::before{background:#1B5E2A}
+.paso .dot{position:absolute;left:0;top:16px;width:26px;height:26px;border-radius:50%;background:var(--k101317);border:2px solid var(--k2E3540);color:var(--k8B949E);font:800 12px "Manrope",system-ui;display:flex;align-items:center;justify-content:center;z-index:1;transition:background-color .3s,border-color .3s}
+.paso .top .n{display:none}
+.paso.hecho .dot,.paso.nuevo .dot{background:#1B5E2A;border-color:#1B5E2A;color:#fff}
+.paso.sigue .dot{background:#0047A0;border-color:#5E9BEE;color:#fff}
+.paso.hecho .ej:not(.open){opacity:.58}
+.paso.sigue .ej{border-color:#5E9BEE;animation:respira 2.6s ease-in-out infinite}
+.paso.nuevo .ej{border-color:#2F8F4A;background:#0F1F15;animation:recien 3s ease-out}
+.paso.nuevo .dot{animation:salta .5s ease-out}
+.est{display:inline-block;font:800 9.5px "Manrope",system-ui;letter-spacing:.07em;border-radius:6px;padding:3px 7px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
+.est.es{background:#0f2447;color:#5E9BEE}.est.en{background:#16301f;color:#4ADE80}
+@keyframes respira{0%,100%{box-shadow:0 0 0 0 rgba(94,155,238,0)}50%{box-shadow:0 0 0 3px rgba(94,155,238,.2),0 0 22px rgba(34,211,238,.18)}}
+@keyframes recien{0%{box-shadow:0 0 0 3px rgba(47,143,74,.35),0 0 26px rgba(47,143,74,.5)}100%{box-shadow:0 0 0 0 rgba(47,143,74,0)}}
+@keyframes salta{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.paso.sigue .ej,.paso.nuevo .ej,.paso.nuevo .dot{animation:none}}
 .crono.fin{background:#1B5E2A}
 .sig{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;z-index:41;border:0;border-radius:14px;padding:14px;background:#0047A0;color:#fff;font:800 14px "Manrope",system-ui;box-shadow:0 12px 32px rgba(0,0,0,.42);cursor:pointer}
 .sig[hidden],.aviso-g[hidden]{display:none}
@@ -1311,9 +1329,10 @@ document.getElementById("avgD").onclick = () => {
   ultimo = null; ocultaAvg(); ocultaSig(); cierraCrono(); guarda(); pinta(); vaciaCola();
 };
 // tras registrar: se queda en el ejercicio (abiertoK), arranca el descanso y ofrece "Siguiente"
-let abiertoK = null;
+let abiertoK = null, recienK = null, tRec = null;
 function terminaReg(nuevos, ultIdx, key){
   abiertoK = key;
+  if (nuevos.length){ recienK = key; clearTimeout(tRec); tRec = setTimeout(() => { recienK = null; document.querySelectorAll(".paso.nuevo").forEach(x => { x.classList.remove("nuevo"); x.classList.add("hecho"); const t = x.querySelector(".est.en"); if (t) t.remove(); }); }, 3200); }
   if (nuevos.length){
     const n = nuevos[nuevos.length - 1];
     arranca(n.seg, nuevos.length > 1 ? nuevos.map(x => x.nom).join(" + ") : n.nom);
@@ -1652,14 +1671,27 @@ function pintaPesas(){
     if (abiertoK === kA || (kB && abiertoK === kB) || (!enVista && !listo && !abierto) || vidAbierto === kA || (kB && vidAbierto === kB)){ card.classList.add("open"); abierto = abierto || !listo; }
     if (!kB) card.querySelector(".top").onclick = () => { card.classList.toggle("open"); abiertoK = card.classList.contains("open") ? kA : null; };
   };
-  let num = 0;
+  let num = 0, sigue = false;
   for (let i = 0; i < ejs.length; i++){
     const e = ejs[i], p = ejs[i + 1], al = e.alta;
     const par = al && (al.t === "bi" || al.t === "su") && al.rol !== 2 && p && p.alta && p.alta.rol === 2 && p.n === al.con && e.n === p.alta.con;
     num++;
-    if (par){ const card = armaPar(construye(e, i, num, true), construye(p, i + 1, num, true), num); L.appendChild(card); ponAbierto(card, k(semana, dia, i), k(semana, dia, i + 1)); i++; }
-    else { const card = construye(e, i, num); L.appendChild(card); ponAbierto(card, k(semana, dia, i), null); }
+    let card, kA = k(semana, dia, i), kB = null;
+    if (par){ card = armaPar(construye(e, i, num, true), construye(p, i + 1, num, true), num); kB = k(semana, dia, i + 1); i++; }
+    else card = construye(e, i, num);
+    ponAbierto(card, kA, kB);
+    // estado: hecho · recién hecho · sigue (el primero que falta) · pendiente
+    const listo = card._x.listo, nuevo = listo && recienK === kA;
+    const paso = document.createElement("div"); paso.className = "paso" + (nuevo ? " nuevo" : listo ? " hecho" : !sigue ? " sigue" : "");
+    const dot = document.createElement("span"); dot.className = "dot"; dot.textContent = listo ? "✓" : num;
+    paso.appendChild(dot); paso.appendChild(card);
+    const marca = nuevo ? ["en", "Recién hecho"] : !listo && !sigue ? ["es", "Sigue"] : null;
+    if (!listo) sigue = true;
+    const h3 = card.querySelector(".top h3");
+    if (marca && h3){ const t = document.createElement("span"); t.className = "est " + marca[0]; t.textContent = marca[1]; h3.appendChild(t); }
+    L.appendChild(paso);
   }
+  const pasos = L.querySelectorAll(".paso"); if (pasos.length) pasos[pasos.length - 1].classList.add("ult");
 
   // el cardio de ese día, si el plan tiene días de la semana (Lun, Mar…)
   const w = PLAN[dia].dia, cp = SEMD.indexOf(w) >= 0 ? CPROG[w] : null;
