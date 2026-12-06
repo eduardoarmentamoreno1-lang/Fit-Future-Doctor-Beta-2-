@@ -664,6 +664,24 @@ html[data-tema="claro"] .campo-msg i{background:rgba(192,57,43,.14);color:#C0392
 /* beta: franja roja arriba y latido en rojo (no ocupa espacio en el encabezado) */
 header{border-top:3px solid #FF8A80}
 header .mark-pulse{color:#FF8A80}
+
+/* ---------- estilo vivo (solo tema oscuro) ---------- */
+html[data-tema="oscuro"] .phone{background:radial-gradient(120% 420px at 50% 0,#10285a 0,var(--k0A0A0A) 100%) var(--k0A0A0A)}
+html[data-tema="oscuro"] header{background:rgba(10,11,14,.55)}
+html[data-tema="oscuro"] .ej:not(.listo),html[data-tema="oscuro"] .fin,html[data-tema="oscuro"] .ck,html[data-tema="oscuro"] .pg,html[data-tema="oscuro"] .pgres,html[data-tema="oscuro"] .vacio,html[data-tema="oscuro"] .pg-sem-card{background:linear-gradient(160deg,#1a2336,#10131a);border-color:#26314a}
+html[data-tema="oscuro"] .guardar,html[data-tema="oscuro"] .pg-seg button.on,html[data-tema="oscuro"] .escala:not(.bat):not(.dur) button.on,html[data-tema="oscuro"] .fch.on,html[data-tema="oscuro"] .sw button.on[data-m="pesas"]{background:linear-gradient(90deg,#3B7BFF,#22D3EE);border-color:transparent;color:#fff;box-shadow:0 4px 16px #3B7BFF55}
+html[data-tema="oscuro"] .ej.listo .guardar{background:#1B5E2A;box-shadow:none}
+html[data-tema="oscuro"] .prog i{background:linear-gradient(90deg,#3B7BFF,#22D3EE);box-shadow:0 0 10px #22D3EE88}
+html[data-tema="oscuro"] .tabs button.on{color:#22D3EE}
+html[data-tema="oscuro"] .tabs button.on svg{filter:drop-shadow(0 0 6px #22D3EE)}
+/* ---------- alimentación (plan con macros) ---------- */
+.al{display:block;width:100%;text-align:center;background:var(--k101317);border:1px solid var(--k1C2129);border-radius:18px;padding:16px;color:var(--kFFFFFF);font:600 12px "Manrope",system-ui}
+button.al{cursor:pointer}
+html[data-tema="oscuro"] .al{background:linear-gradient(160deg,#1a2336,#10131a);border-color:#26314a}
+.al svg.an{display:block;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 9px rgba(59,123,255,.55))}
+.al-m{display:flex;gap:8px;margin-top:14px}.al-m span{flex:1;border-radius:12px;padding:8px 2px;border:1px solid var(--c);border-top-width:4px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.al-m b{display:block;font-size:20px;color:var(--c)}html[data-tema="claro"] .al-m b{color:var(--kFFFFFF)}
+.al em{display:block;font-style:normal;font-weight:800;color:var(--k5E9BEE);margin-top:12px}
 </style>
 </head>
 <body>
@@ -732,7 +750,7 @@ header .mark-pulse{color:#FF8A80}
 
 <script>
 // La rutina, videos, guía y check-ins vienen del Sheets de cada asesorado (vía Apps Script)
-let PLAN = {}, VID = {}, DIAS = [], SEMANAS = 4, GUIA = [], SEM_ACTUAL = 1, NOMBRE = "", CPROG = {}, CMETA = null, PESO_REG = 0;
+let PLAN = {}, VID = {}, DIAS = [], SEMANAS = 4, GUIA = [], SEM_ACTUAL = 1, NOMBRE = "", CPROG = {}, CMETA = null, PESO_REG = 0, ALIM = null;
 let APR = { avisos: [], conceptos: [], dudas: [] };
 let RESP = {};   // respuestas de tu coach a tus check-ins: semana → { texto, fecha }   // avisos, conceptos y dudas: los escribe el coach en FFD Control
 // SVG en vez de "▶": en iPhone/Android ese carácter se pinta como emoji
@@ -950,7 +968,7 @@ const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g,
 function usaRutina(r){
   PLAN = {}; r.plan.forEach(d => PLAN[d.nombre] = { dia: d.etiqueta, ej: d.ej });
   DIAS = r.plan.map(d => d.nombre); VID = r.videos || {}; SEMANAS = r.semanas || 4;
-  GUIA = r.guia || []; SEM_ACTUAL = Math.min(SEMANAS, Math.max(1, Number(r.semanaActual) || 1)); NOMBRE = r.nombre || NOMBRE; CPROG = r.cardioProg || {}; CMETA = r.cardioMeta || null; PESO_REG = Number(r.peso) || 0;
+  GUIA = r.guia || []; SEM_ACTUAL = Math.min(SEMANAS, Math.max(1, Number(r.semanaActual) || 1)); NOMBRE = r.nombre || NOMBRE; CPROG = r.cardioProg || {}; CMETA = r.cardioMeta || null; PESO_REG = Number(r.peso) || 0; ALIM = r.alim || null;
   if (r.aprende) APR = r.aprende;
   RESP = r.resp || {};
   marcaAprende(); pintaYo(); pintaSemPill();
@@ -1063,7 +1081,8 @@ async function traeServidor(){
         plan: (pub.dias || []).map(d => ({ nombre: d.nombre, etiqueta: d.etiqueta, ej: (d.ej || []).map(e => { const bm = bibMeta[String(e.n || "").toLowerCase()] || {}; return Object.assign({ video: bm.video_url || "" }, e); }) })),
         semanaActual: semAct, guia: pub.guia || [], cardioProg: cprog, cardioMeta: null,
         aprende: { avisos: [{ id: "demo-1", fecha: new Date().toISOString().slice(0, 10), tit: "Cuenta demo activa", txt: "Todo lo que publiques para " + prim + " en el Panel del coach → Planes aparece aquí al instante." }], conceptos: [], dudas: [] },
-        respuestas: resp, datos: datosD, cardio: carD, checkins: ckD
+        respuestas: resp, datos: datosD, cardio: carD, checkins: ckD,
+        alim: dm.alim || (did === DEMO2_ID ? { kcal: 1900, proteina: 120, carbos: 210, grasas: 63, indicaciones: "Reparte la proteína en 3 o 4 comidas. Pésate 3 mañanas por semana." } : null)
       }};
     } else {
       x = await sb("/rest/v1/rpc/app_estado", { method: "POST", body: {}, ms: 12000 });
@@ -1076,13 +1095,18 @@ async function traeServidor(){
       try { localStorage.removeItem(RUTINA); } catch(e){}
       tokenOk = true; cargando = false; return pintaPausa(r.vence);
     }
+    if (!SESION.demo){
+      // 404 = falta correr 11_alimentacion.sql; sin señal se queda la que ya tenía
+      const al = await sb("/rest/v1/alimentacion?select=*&cliente_id=eq." + encodeURIComponent(P.id), { ms: 8000 }).catch(() => null);
+      r.alim = al && al.ok ? al.data[0] || null : al && al.status === 404 ? null : ALIM;
+    }
     ROL = P.rol; r.semanas = P.semanas; r.nombre = P.nombre; r.peso = P.peso_kg; r.videos = {};
     (r.plan || []).forEach(d => d.ej.forEach(e => { if (e.video) r.videos[e.n] = e.video; }));
     if (SESION.nombre !== P.nombre){ SESION.nombre = P.nombre; guardaSesion(); }
     intentosCarga = 0;
     tokenOk = true; try { localStorage.setItem(TOKOK, "1"); } catch(e){}
     {
-      const rutina = { plan: r.plan || [], videos: r.videos, semanas: r.semanas, semanaActual: r.semanaActual, guia: r.guia, nombre: r.nombre, cardioProg: r.cardioProg, cardioMeta: r.cardioMeta, aprende: r.aprende, peso: r.peso, resp: r.respuestas || {} };
+      const rutina = { plan: r.plan || [], videos: r.videos, semanas: r.semanas, semanaActual: r.semanaActual, guia: r.guia, nombre: r.nombre, cardioProg: r.cardioProg, cardioMeta: r.cardioMeta, aprende: r.aprende, peso: r.peso, resp: r.respuestas || {}, alim: r.alim };
       usaRutina(rutina); try { localStorage.setItem(RUTINA, JSON.stringify(rutina)); } catch(e){}
     }
     for (const c in r.datos){
@@ -1510,6 +1534,33 @@ const diaHecho = (s, d) => PLAN[d].ej.some((e, i) => hecho(datos[k(s, d, i)]));
 const IC_CASA_PESA = '<svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
 function irA(d){ modoEnt = "pesas"; semana = SEM_ACTUAL; dia = d; eligioSemana = eligioDia = true; pintaSemanas(); pintaDias(); muestra("Entrenar"); }
 
+// ---------- alimentación: solo llega si su último pago es del plan con macros (lo decide la base de datos) ----------
+const MACROS = [["Proteína","proteina","#22D3EE",4],["Carbos","carbos","#3B7BFF",4],["Grasas","grasas","#A78BFA",9]];
+function anilloAlim(a){
+  const tot = MACROS.reduce((t, m) => t + a[m[1]] * m[3], 0) || 1;
+  let off = 0, arcos = "";
+  MACROS.forEach(m => { const p = a[m[1]] * m[3] / tot * 100;
+    if (p > 5) arcos += '<circle cx="60" cy="60" r="50" fill="none" stroke="' + m[2] + '" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="' + (p - 5) + ' ' + (105 - p) + '" stroke-dashoffset="' + -off + '" transform="rotate(-90 60 60)"/>';
+    off += p; });
+  return '<svg class="an" width="150" height="150" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(128,140,160,.18)" stroke-width="11"/>' + arcos +
+    '<text x="60" y="62" fill="currentColor" font-size="22" font-weight="800" text-anchor="middle">' + Number(a.kcal).toLocaleString("es-MX") + '</text><text x="60" y="78" fill="currentColor" opacity=".6" font-size="11" text-anchor="middle">kcal al día</text></svg>' +
+    '<div class="al-m">' + MACROS.map(m => '<span style="--c:' + m[2] + '"><b>' + Number(a[m[1]]) + ' g</b>' + m[0] + '</span>').join("") + '</div>';
+}
+function pesoAlim(){
+  const p = Object.keys(checkins).map(Number).sort((a, b) => a - b).map(s => [s, Number(checkins[s].peso)]).filter(x => x[1] > 0).slice(-6);
+  if (p.length < 2) return '<p>Tu cambio de peso aparece aquí después de dos check-ins.</p>';
+  const v = p.map(x => x[1]), min = Math.min(...v), r = Math.max(...v) - min || 1;
+  const pt = p.map((x, i) => [22 + i * 256 / (p.length - 1), 22 + (1 - (x[1] - min) / r) * 34, x]);
+  return '<svg viewBox="0 0 300 76" width="100%" role="img" aria-label="Peso por semana: ' + p.map(x => "semana " + x[0] + ", " + x[1] + " kg").join("; ") + '">' +
+    '<polyline points="' + pt.map(q => q[0] + "," + q[1]).join(" ") + '" fill="none" stroke="#22D3EE" stroke-width="3"/>' +
+    pt.map(q => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" fill="#22D3EE"/><text x="' + q[0] + '" y="' + (q[1] - 9) + '" fill="currentColor" font-size="11" text-anchor="middle">' + q[2][1] + '</text><text x="' + q[0] + '" y="74" fill="currentColor" opacity=".55" font-size="10" text-anchor="middle">S' + q[2][0] + '</text>').join("") + '</svg>';
+}
+function abreAlim(){
+  abreHoja('<div class="k">Tu alimentación</div><div class="al" style="margin-top:10px">' + anilloAlim(ALIM) + '</div>' +
+    (ALIM.indicaciones ? '<div class="ejm"><b>De tu coach</b><br>' + esc(ALIM.indicaciones).replace(/\n/g, "<br>") + '</div>' : '') +
+    '<div class="ejm"><b>Tu peso (kg)</b>' + pesoAlim() + '</div>' +
+    '<div class="fte">Orientación general para tu entrenamiento. No sustituye una consulta médica ni nutricional.</div>', "Cerrar");
+}
 function pintaInicio(){
   const L = document.getElementById("inicio"); L.innerHTML = "";
   if (avisoLista(L)) return;
@@ -1538,6 +1589,8 @@ function pintaInicio(){
     h += '<div class="in-hero">' + IC_CASA_PESA + '<div class="k">Semana ' + s + ' completa</div><h2>¡Bien hecho!</h2>' +
       '<p>Hiciste tus ' + DIAS.length + ' entrenamientos de la semana.</p><button id="inEmpezar">Ver mi plan</button></div>';
   }
+
+  if (ALIM) h += '<button type="button" class="al" id="inAlim">' + anilloAlim(ALIM) + '<em>Ver mi alimentación ›</em></button>';
 
   // Cardio de hoy (lo que programó el coach en "Cardio programado")
   const cHoy = CPROG[hoy], hechoHoy = regs.filter(r => r.fecha === hoyISO());
@@ -1620,6 +1673,7 @@ function pintaInicio(){
 
   const sc = document.getElementById("inSemCard");
   if (sc) sc.onclick = () => { semana = SEM_ACTUAL; eligioSemana = false; pintaSemanas(); muestra("Entrenar"); };
+  if (ALIM) document.getElementById("inAlim").onclick = abreAlim;
   document.getElementById("inEmpezar").onclick = () => irA(toca || DIAS[0]);
   L.querySelectorAll(".in-dot[data-d]").forEach(b => b.onclick = () => irA(b.dataset.d));
   const av = document.getElementById("inAvance"); if (av) av.onclick = () => muestra("Progreso");

@@ -1246,7 +1246,7 @@ function pintaFicha(){
       (isDemo(c.id) ? '' : '<button class="bt r" id="fPausa">' + (c.estado === "pausado" ? 'Reactivar acceso' : 'Pausar acceso') + '</button>') +
       (wa ? '<a class="bt" href="https://wa.me/' + wa + '" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>' : '') +
       '<button class="bt" id="fVal">Valoración inicial</button><button class="bt" id="fPlan">Editar plan</button>' + (isDemo(c.id) ? '' : '<button class="bt p" id="fPago">Registrar pago</button>') + '</div>' +
-    '<div class="tabs2">' + [["res", "Resumen"], ["ent", "Entrenamiento"], ["ck", "Check-ins"], ["car", "Cardio"], ["pag", "Pagos"], ["val", "Valoración"]].map(([k, t]) =>
+    '<div class="tabs2">' + [["res", "Resumen"], ["ent", "Entrenamiento"], ["ck", "Check-ins"], ["car", "Cardio"], ["ali", "Alimentación"], ["pag", "Pagos"], ["val", "Valoración"]].map(([k, t]) =>
       '<button data-tf="' + k + '"' + (tabF === k ? ' class="on"' : '') + '>' + t + (k === "ck" && nAl ? '<em>' + nAl + '</em>' : '') + '</button>').join("") + '</div><div id="fCont"></div></div>';
   $("fVol").onclick = () => { fichaId = null; pintaLista(); };
   $("fVal").onclick = () => { tabF = "val"; pintaFicha(); };
@@ -1254,7 +1254,7 @@ function pintaFicha(){
   if ($("fPago")) $("fPago").onclick = () => { tabF = "pag"; pintaFicha(); };
   if ($("fPausa")) dosToques($("fPausa"), c.estado === "pausado" ? "Otra vez: " + primer(c) + " vuelve a entrar" : "Otra vez: " + primer(c) + " ya no podrá entrar", () => cambiaEstado(c, c.estado === "pausado" ? "activo" : "pausado"));
   main().querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { tabF = b.dataset.tf; pintaFicha(); });
-  ({ res: fResumen, ent: fEntreno, ck: fCheckins, car: fCardio, pag: fPagos, val: fValoracion })[tabF](c, $("fCont"));
+  ({ res: fResumen, ent: fEntreno, ck: fCheckins, car: fCardio, ali: fAlim, pag: fPagos, val: fValoracion })[tabF](c, $("fCont"));
 }
 
 async function cambiaEstado(c, estado){
@@ -1263,6 +1263,42 @@ async function cambiaEstado(c, estado){
   c.estado = estado; c._ = calcula(c); pintaFicha();
   aviso(estado === "pausado" ? primer(c) + " quedó en pausa" : primer(c) + " ya puede entrar");
   return true;
+}
+
+// calorías y macros: la app del asesorado solo las muestra si su último pago es del plan con macros
+const CAMPOS_AL = [["kcal","Calorías (kcal)",800,8000],["proteina","Proteína (g)",0,600],["carbos","Carbohidratos (g)",0,1200],["grasas","Grasas (g)",0,400]];
+async function fAlim(c, L){
+  const demo = isDemo(c.id), ult = pagoDe(c).lista[0];
+  const conMacros = demo || (ult && ult.plan === "macros");
+  L.innerHTML = '<div class="vacio2">Cargando…</div>';
+  let a = null;
+  if (demo){ const dm = leeDemo(c.id) || {}; a = dm.alim || (c.id === DEMO2_ID ? { kcal: 1900, proteina: 120, carbos: 210, grasas: 63, indicaciones: "Reparte la proteína en 3 o 4 comidas. Pésate 3 mañanas por semana." } : null); }
+  else {
+    const r = await sb("/rest/v1/alimentacion?select=*&cliente_id=eq." + c.id).catch(() => null);
+    if (!r || !r.ok){ L.innerHTML = '<div class="vacio">' + (r && r.status === 404 ? 'Falta correr <b>11_alimentacion.sql</b> en Supabase.' : 'No se pudo cargar. Revisa tu internet.') + '</div>'; return; }
+    a = r.data[0] || null;
+  }
+  if (fichaId !== c.id || tabF !== "ali") return;
+  a = a || {};
+  L.innerHTML = '<div class="cd" style="max-width:520px"><div class="lb2">Alimentación de ' + esc(primer(c)) + '</div>' +
+    (conMacros ? '' : '<p class="nota2">Su último pago no es del plan $750: puedes guardarla, pero no la verá hasta que registres ese pago.</p>') +
+    '<div class="g2">' + CAMPOS_AL.map(x => '<div><div class="lb2">' + x[1] + '</div><input class="pgin" id="al_' + x[0] + '" type="number" inputmode="numeric" min="' + x[2] + '" max="' + x[3] + '" value="' + esc(a[x[0]] == null ? "" : a[x[0]]) + '"></div>').join("") + '</div>' +
+    '<p class="nota2" id="alSuma"></p><div class="lb2">Indicaciones</div><textarea class="pgin" id="al_ind" maxlength="1000" style="height:96px;padding-top:10px">' + esc(a.indicaciones || "") + '</textarea>' +
+    '<div class="acc2"><div class="fl"></div><button class="bt p" id="alOk">Publicar</button></div></div>';
+  const n = k => Number($("al_" + k).value) || 0;
+  const suma = () => { $("alSuma").textContent = "Los macros suman " + (n("proteina") * 4 + n("carbos") * 4 + n("grasas") * 9).toLocaleString("es-MX") + " de " + n("kcal").toLocaleString("es-MX") + " kcal"; };
+  CAMPOS_AL.forEach(x => $("al_" + x[0]).oninput = suma); suma();
+  $("alOk").onclick = async () => {
+    const mal = CAMPOS_AL.find(x => { const v = $("al_" + x[0]).value; return v === "" || !Number.isInteger(Number(v)) || Number(v) < x[2] || Number(v) > x[3]; });
+    if (mal) return aviso(mal[1] + ": escribe un número entero entre " + mal[2] + " y " + mal[3], true);
+    const body = { kcal: n("kcal"), proteina: n("proteina"), carbos: n("carbos"), grasas: n("grasas"), indicaciones: $("al_ind").value.trim() };
+    if (demo){ const dm = leeDemo(c.id) || DEMOS[c.id].ini(); dm.alim = body; guardaDemo(c.id, dm); }
+    else {
+      const r = await sb("/rest/v1/alimentacion", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: Object.assign({ cliente_id: c.id, actualizado_en: new Date().toISOString() }, body) }).catch(() => null);
+      if (!r || !r.ok) return aviso("No se pudo publicar. Intenta otra vez.", true);
+    }
+    aviso(conMacros ? "Publicado: " + primer(c) + " ya la ve en su app" : "Guardada. La verá cuando registres su pago de $750");
+  };
 }
 
 const PLANES_P = { entrenamiento: { t: "Entrenamiento", m: 500 }, macros: { t: "Entrenamiento + calorías/macros", m: 750 } };
