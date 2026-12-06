@@ -209,7 +209,43 @@ button.row:hover{background:#13171D}
 .esf{display:inline-flex;align-items:center;gap:6px}.esf i{display:inline-block;height:6px;border-radius:6px;background:#FF8A6B}
 svg text{font-family:Manrope,system-ui,sans-serif}
 @media (max-width:900px){.kp{grid-template-columns:1fr 1fr}.gr2{grid-template-columns:1fr}.fi{padding:14px 12px 40px}.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:900px){.wrap2{flex-direction:column}.pan{width:100%;position:static;max-height:none}.ed{padding:14px 12px 40px}.rail{width:58px}.ed-cli-wrap,.ed-cli-bus{width:100%}}
+.ed.ed3{padding:0;display:grid;grid-template-columns:250px minmax(0,1fr) 370px;min-height:100vh;align-items:stretch}
+.edL,.edC,.edR{padding:20px 16px;min-width:0}
+.edL{border-right:1px solid #1A1F26;display:flex;flex-direction:column;gap:9px}
+.edL .av{margin-bottom:2px}.edL .ed-cli-wrap,.edL .ed-cli-bus{width:100%}.edL .ed-cli-btn{font-size:18px}
+.est2{align-self:flex-start}
+.lbd{font:800 10px Manrope,system-ui,sans-serif;letter-spacing:.1em;color:#5B636D;text-transform:uppercase;margin-top:8px}
+.dsel{display:block;width:100%;text-align:left;background:#0D0F13;border:1px solid #1A1F26;border-radius:12px;padding:10px 12px;color:#fff;cursor:pointer;font:inherit;margin-bottom:7px}
+.dsel b{display:block;font-size:13px}.dsel small{color:#8B949E;font-size:11px;font-weight:600}
+.dsel.on{border-color:#1F4F8F;background:#0F2447}
+.edC{padding:20px 22px;display:flex;flex-direction:column;gap:9px}
+.edC h2{font-size:21px;font-weight:800}
+.exr{display:flex;align-items:center;gap:10px;background:#10141A;border:1px solid #1A1F26;border-left:3px solid #1A1F26;border-radius:12px;padding:9px 12px}
+.exr.nv{border-left-color:#F0A54B}.exr.on{border-color:#5E9BEE;background:#0E1622}
+.exr .nm{flex:1;min-width:0;text-align:left;background:none;border:none;color:#fff;cursor:pointer;font:inherit;padding:2px 0}
+.exr .nm b{display:block;font-size:13.5px;word-break:break-word}.exr .nm small{color:#8B949E;font-size:11px;font-weight:600}
+.exr.vac .nm b{color:#F0A54B}
+.exr .nu{width:44px;background:#0B0E12;border:1px solid #242A33;border-radius:8px;padding:7px 0;text-align:center;color:#fff;font:800 13px Manrope,system-ui,sans-serif;outline:none}
+.exr .nu:focus{border-color:#5E9BEE}.exr .nu.rr{width:54px}
+.exr .sp{color:#5B636D;font-weight:800;font-size:12px}
+.edR{border-left:1px solid #1A1F26;display:flex;flex-direction:column;gap:14px}
+.edR .pan{width:auto;position:static;max-height:none;overflow:visible}
+.vol,.ext{background:#0D0F13;border:1px solid #1A1F26;border-radius:14px;padding:14px}
+.vh{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.vh select,.vf select{background:#161A20;border:1px solid #242A33;border-radius:8px;color:#E6EDF3;font:700 11.5px Manrope,system-ui,sans-serif;padding:5px 7px}
+.vr{margin-top:11px}.vr .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.vr .t b{font-variant-numeric:tabular-nums}
+.vr .t i{font-style:normal;color:#8B949E;font-weight:600}
+.vb{display:flex;height:8px;border-radius:4px;background:#161A20;overflow:hidden;margin-top:5px}
+.vd{background:linear-gradient(90deg,#22D3EE,#3B7BFF)}
+.vi{background:repeating-linear-gradient(135deg,#5E9BEE66 0 4px,#5E9BEE2a 4px 8px)}
+.vleg{display:flex;gap:14px;font-size:11px;color:#8B949E;margin-top:12px;font-weight:600}
+.vleg s{display:inline-block;width:14px;height:7px;border-radius:3px;margin-right:5px;text-decoration:none}
+.vwarn{margin-top:10px;font-size:12px;color:#F0A54B;font-weight:700}
+.vf{margin-top:10px;font-size:11.5px;color:#8B949E;font-weight:600}
+.ext .chip{display:block;width:100%;text-align:left;margin-top:7px}
+.ext .chip.on{border-color:#5E9BEE}
+@media (max-width:1100px){.ed.ed3{grid-template-columns:200px minmax(0,1fr)}.edR{grid-column:1/-1;border-left:0;border-top:1px solid #1A1F26}}
+@media (max-width:900px){.wrap2{flex-direction:column}.pan{width:100%;position:static;max-height:none}.ed{padding:14px 12px 40px}.ed.ed3{display:block;padding:0}.edR{border:0}.rail{width:58px}.ed-cli-wrap,.ed-cli-bus{width:100%}}
 .dropz{border:1.5px dashed #2A3240;border-radius:12px;padding:12px;background:#0D1015;transition:border-color .18s,background-color .18s}
 .dropz.on{border-color:#5E9BEE;background:#0E1A2B}
 .bsel{background:#161A20;border:1.5px solid #242A33;border-radius:9px;padding:6px 10px;font:700 12px Manrope,system-ui,sans-serif;color:#E6EDF3;outline:none;max-width:210px}
@@ -716,7 +752,11 @@ async function abreCliente(id){
 function cambio(todo){
   E.est = "guardando";
   clearTimeout(tGuarda); tGuarda = setTimeout(guardaBorrador, 700);
-  if (todo) pintaEditor(); else { pintaCols(); pintaEstado(); }
+  if (todo === "lite"){
+    const x = E.datos.dias[E.dia];
+    if (x){ const n = $("dn" + E.dia); if (n) n.textContent = x.ej.length + " ej · " + sumaSer(x) + " series"; if ($("edTot")) $("edTot").textContent = sumaSer(x) + " series · ≈ " + minutosDia(x) + " min"; }
+    pintaVol(); pintaEstado();
+  } else if (todo) pintaEditor(); else { pintaCols(); pintaEstado(); }
 }
 async function guardaBorrador(){
   tGuarda = null;
@@ -754,22 +794,27 @@ function pintaEstado(){
 
 function pintaEditor(){
   const c = E.cli, sem = semanaDe(c), d = E.datos, demo = isDemo(c.id);
-  main().innerHTML = '<div class="ed"><div class="ed-hd"><div class="av">' + esc(iniciales(nomCli(c))) + '</div><div>' +
-      '<button type="button" class="ed-cli-btn" id="edCliBtn" title="Cambiar asesorado"><span>Plan de ' + esc(nomCli(c)) + (c.estado === "pausado" ? ' (pausado)' : '') + '</span><b>▾ Cambiar (' + E.clientes.length + ')</b></button>' +
-      '<div class="ed-sub">' + [c.objetivo, c.dias_semana ? c.dias_semana + " días por semana" : "", sem ? "semana " + sem + " de su plan" : "sin fecha de inicio"].filter(Boolean).map(esc).join(" · ") + '</div></div>' +
-      '<div class="ed-cli-wrap" id="edCliWrap"><input class="busca ed-cli-bus" id="edCliBus" placeholder="Buscar asesorado por nombre o correo…" autocomplete="off" aria-label="Buscar o elegir asesorado">' +
+  main().innerHTML = '<div class="ed ed3"><div class="edL"><div class="av">' + esc(iniciales(nomCli(c))) + '</div>' +
+      '<button type="button" class="ed-cli-btn" id="edCliBtn" title="Cambiar asesorado"><span>' + esc(nomCli(c)) + (c.estado === "pausado" ? ' (pausado)' : '') + '</span><b>▾ Cambiar (' + E.clientes.length + ')</b></button>' +
+      '<div class="ed-sub">' + [c.objetivo, c.dias_semana ? c.dias_semana + " días por semana" : "", sem ? "semana " + sem + " de su plan" : "sin fecha de inicio"].filter(Boolean).map(esc).join(" · ") + '</div>' +
+      '<div class="ed-cli-wrap" id="edCliWrap"><input class="busca ed-cli-bus" id="edCliBus" placeholder="Buscar asesorado…" autocomplete="off" aria-label="Buscar o elegir asesorado">' +
         '<button type="button" class="ed-cli-clr" id="edCliTog" aria-label="Ver lista de asesorados">▾</button>' +
         '<div class="ed-cli-drop" id="edCliDrop" hidden></div></div>' +
-      '<div class="fl"></div><span class="est2" id="edEst"></span>' +
-      '<label class="lbx" style="display:flex;align-items:center;gap:6px">Entrena <select class="bt sm" id="edDesc" style="width:auto" aria-label="Cómo entrena">' +
+      '<span class="est2" id="edEst"></span>' +
+      '<div class="lbd">Días</div><div id="edDias"></div><div class="fl"></div>' +
+      '<button class="bt p" id="edPub">Publicar</button></div>' +
+    '<div class="edC" id="edSem"></div>' +
+    '<div class="edR"><div class="pan" id="edPan"' + (E.sel ? '' : ' hidden') + '></div><div class="vol" id="edVol"></div>' +
+      '<div class="ext"><div class="lbd" style="margin:0">Extras</div>' +
+      '<label class="lbx" style="display:block;margin-top:8px">Entrena <select class="bt sm" id="edDesc" style="width:100%;margin-top:4px" aria-label="Cómo entrena">' +
         '<option value="">por días fijos de la semana</option>' + [1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (Number(c.descanso_dias) === n ? ' selected' : '') + '>con ' + n + (n === 1 ? ' día' : ' días') + ' de descanso entre sesiones</option>').join("") + '</select></label>' +
-      (demo ? '<button class="bt" id="edAppDemo">Abrir app como ' + esc(primer(c)) + '</button><button class="bt sm r" id="edDelDemo">Quitar demo</button>' : '') +
-      '<button class="bt" id="edVer">Ver como la ve ' + esc(primer(c)) + '</button><button class="bt" id="edCop">Copiar de…</button><button class="bt p" id="edPub">Publicar</button></div>' +
-    '<div class="plt"><span class="lbx">Plantillas:</span>' + E.plantillas.map(p => '<button class="chip' + (E.sel && E.sel.t === "plt" && E.sel.id === p.id ? ' on' : '') + '" data-pl="' + p.id + '">' + esc(p.nombre) + '</button>').join("") +
-      '<button class="chip dash" id="edGP">+ Guardar como plantilla</button><div class="fl"></div>' +
       '<button class="chip' + (E.sel && E.sel.t === "guia" ? ' on' : '') + '" id="edGuia">Indicaciones del plan (' + d.guia.length + ')</button>' +
-      '<button class="chip' + (E.sel && E.sel.t === "cardio" ? ' on' : '') + '" id="edCar">♥ Cardio (' + d.cardio.length + (d.cardio.length === 1 ? ' día' : ' días') + ')</button></div>' +
-    '<div class="wrap2"><div class="sem" id="edSem"></div><div class="pan" id="edPan"' + (E.sel ? '' : ' hidden') + '></div></div></div>';
+      '<button class="chip' + (E.sel && E.sel.t === "cardio" ? ' on' : '') + '" id="edCar">♥ Cardio (' + d.cardio.length + (d.cardio.length === 1 ? ' día' : ' días') + ')</button>' +
+      '<button class="chip" id="edCop">Copiar de otro plan…</button><button class="chip" id="edVer">Ver como la ve ' + esc(primer(c)) + '</button>' +
+      '<div class="lbd">Plantillas</div>' + E.plantillas.map(p => '<button class="chip' + (E.sel && E.sel.t === "plt" && E.sel.id === p.id ? ' on' : '') + '" data-pl="' + p.id + '">' + esc(p.nombre) + '</button>').join("") +
+      '<button class="chip dash" id="edGP">+ Guardar como plantilla</button>' +
+      (demo ? '<div class="lbd">Demo</div><button class="chip" id="edAppDemo">Abrir app como ' + esc(primer(c)) + '</button><button class="chip" id="edDelDemo" style="color:#FF8A80">Quitar demo</button>' : '') +
+      '</div></div></div>';
   const drop = $("edCliDrop"), bus = $("edCliBus");
   const pintaDrop = () => {
     const q = bus.value.trim().toLowerCase();
@@ -831,31 +876,98 @@ function pintaEditor(){
 }
 function abre(sel){ E.sel = sel; pintaEditor(); }
 
+const sumaSer = x => x.ej.reduce((t, e) => t + e.series, 0);
 function pintaCols(){
-  const L = $("edSem"); if (!L) return;
+  const D = $("edDias"), L = $("edSem"); if (!D || !L) return;
   const d = E.datos, s = E.sel || {};
-  if (!d.dias.length){
-    L.style.display = "block";
-    L.innerHTML = '<div class="dcol"><div class="vacio2">' + esc(primer(E.cli)) + ' todavía no tiene plan.<br>Empieza con <b>+ Día</b> o con una plantilla de arriba.</div><button class="addc" id="edNuevoD">+ Día</button></div>';
-    $("edNuevoD").onclick = nuevoDia; return;
-  }
-  L.style.display = "";
-  L.innerHTML = d.dias.map((x, k) =>
-    '<div class="dcol' + (s.t === "dia" && s.d === k ? ' on' : '') + '"><button class="dh" data-dia="' + k + '"><span>' + esc(x.nombre || "Día " + (k + 1)) + '</span><b>' + esc(x.etiqueta) + '</b></button>' +
-    x.ej.map((e, i) => {
-      const sinV = e.n && !(E.bib[e.n.toLowerCase()] || {}).video_url;
-      return '<button class="ch' + (s.t === "ej" && s.d === k && s.i === i ? ' on' : '') + (sinV ? ' nv' : '') + (e.n ? '' : ' vac') + '" data-d="' + k + '" data-i="' + i + '">' +
-        '<div>' + esc(e.n || "Sin nombre") + '</div><small>' + e.series + ' × ' + e.min + '–' + e.max + (e.rir ? ' · RIR ' + esc(e.rir) : '') + '</small></button>';
-    }).join("") +
-    '<button class="addc" data-add="' + k + '">+ Ejercicio</button><div class="tot">' + x.ej.reduce((t, e) => t + e.series, 0) + ' series · ≈ ' + minutosDia(x) + ' min</div></div>').join("") +
-    '<button class="dcol nuevo" id="edNuevoD">+ Día</button>';
-  L.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => abre({ t: "dia", d: +b.dataset.dia }));
-  L.querySelectorAll("[data-i]").forEach(b => b.onclick = () => abre({ t: "ej", d: +b.dataset.d, i: +b.dataset.i }));
-  L.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
-    const k = +b.dataset.add; d.dias[k].ej.push(normEj({ series: 3, min: 8, max: 12, rir: "2", seg: 120 }));
-    E.sel = { t: "ej", d: k, i: d.dias[k].ej.length - 1, foco: true }; cambio(true);
-  });
+  if (s.d != null && d.dias[s.d]) E.dia = s.d;
+  if (!(E.dia >= 0 && E.dia < d.dias.length)) E.dia = 0;
+  D.innerHTML = d.dias.map((x, k) => '<button class="dsel' + (k === E.dia ? ' on' : '') + '" data-dia="' + k + '"><b>' + esc([x.etiqueta, x.nombre || "Día " + (k + 1)].filter(Boolean).join(" · ")) + '</b><small id="dn' + k + '">' + x.ej.length + ' ej · ' + sumaSer(x) + ' series</small></button>').join("") +
+    '<button class="addc" id="edNuevoD">+ Día</button>';
+  D.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => { if (E.sel && (E.sel.t === "ej" || E.sel.t === "dia")) E.sel = null; E.dia = +b.dataset.dia; pintaEditor(); });
   $("edNuevoD").onclick = nuevoDia;
+  const x = d.dias[E.dia];
+  if (!x){ L.innerHTML = '<div class="vacio2">' + esc(primer(E.cli)) + ' todavía no tiene plan.<br>Empieza con <b>+ Día</b> o con una plantilla.</div>'; pintaVol(); return; }
+  L.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><h2>' + esc([x.etiqueta, x.nombre || "Día " + (E.dia + 1)].filter(Boolean).join(" · ")) + '</h2><div class="fl"></div>' +
+    '<button class="chip' + (s.t === "dia" ? ' on' : '') + '" id="edEdDia">✎ Editar día</button></div>' +
+    x.ej.map((e, i) => {
+      const sinV = e.n && !(E.bib[e.n.toLowerCase()] || {}).video_url, b = e.n && E.bib[e.n.toLowerCase()];
+      return '<div class="exr' + (s.t === "ej" && s.d === E.dia && s.i === i ? ' on' : '') + (sinV ? ' nv' : '') + (e.n ? '' : ' vac') + '"><button class="nm" data-i="' + i + '"><b>' + esc(e.n || "Sin nombre") + '</b>' +
+        '<small>' + esc(b && b.musculo ? b.musculo : sinV ? "sin video" : "") + '</small></button>' +
+        '<input class="nu" data-f="series" data-i="' + i + '" value="' + e.series + '" inputmode="numeric" aria-label="Series"><span class="sp">×</span>' +
+        '<input class="nu" data-f="min" data-i="' + i + '" value="' + e.min + '" inputmode="numeric" aria-label="Reps mínimas"><span class="sp">–</span>' +
+        '<input class="nu" data-f="max" data-i="' + i + '" value="' + e.max + '" inputmode="numeric" aria-label="Reps máximas"><span class="sp">RIR</span>' +
+        '<input class="nu rr" data-f="rir" data-i="' + i + '" value="' + esc(e.rir) + '" aria-label="RIR"></div>';
+    }).join("") +
+    '<button class="addc" id="edAddE">+ Ejercicio</button><div class="tot" id="edTot"></div>';
+  $("edTot").textContent = sumaSer(x) + " series · ≈ " + minutosDia(x) + " min";
+  $("edEdDia").onclick = () => abre({ t: "dia", d: E.dia });
+  L.querySelectorAll(".nm").forEach(b => b.onclick = () => abre({ t: "ej", d: E.dia, i: +b.dataset.i }));
+  L.querySelectorAll("[data-f]").forEach(inp => {
+    const e = x.ej[+inp.dataset.i], f = inp.dataset.f;
+    inp.oninput = () => {
+      if (f === "rir") e.rir = inp.value.trim().slice(0, 10);
+      else e[f] = Math.min(f === "series" ? 20 : 100, Math.max(0, parseInt(inp.value, 10) || 0));
+      cambio("lite");
+    };
+    inp.onchange = () => {
+      if (f === "min" && e.min > e.max) e.max = e.min;
+      if (f === "max" && e.max < e.min) e.min = e.max;
+      ["series", "min", "max"].forEach(k => { const o = inp.parentNode.querySelector('[data-f="' + k + '"]'); if (o) o.value = e[k]; });
+      [["pSe", "series"], ["pMi", "min"], ["pMa", "max"]].forEach(([id, k]) => { if (E.sel && E.sel.t === "ej" && E.sel.d === E.dia && E.sel.i === +inp.dataset.i && $(id)) $(id).textContent = e[k]; });
+      if (f === "rir" && $("pR") && E.sel && E.sel.i === +inp.dataset.i) $("pR").value = e.rir;
+      cambio("lite");
+    };
+  });
+  $("edAddE").onclick = () => {
+    x.ej.push(normEj({ series: 3, min: 8, max: 12, rir: "2", seg: 120 }));
+    E.sel = { t: "ej", d: E.dia, i: x.ej.length - 1, foco: true }; cambio(true);
+  };
+  pintaVol();
+}
+
+// ---- volumen semanal: directo (músculo principal) + indirecto (músculos que ayudan) ----
+const MUS = ["Pecho","Espalda","Espalda baja","Hombro anterior","Hombro lateral","Hombro posterior","Hombro","Bíceps","Tríceps","Antebrazo","Abdomen","Glúteo","Cuádriceps","Isquiotibiales","Aductores","Abductores","Pantorrilla","Trapecio"];
+const sinAc = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+function musCanon(t){
+  const s = sinAc(t); if (!s) return "";
+  if (/hombro|deltoid/.test(s)) return /poster|trasero/.test(s) ? "Hombro posterior" : /lateral/.test(s) ? "Hombro lateral" : /anterior|frontal/.test(s) ? "Hombro anterior" : "Hombro";
+  const r = [[/gluteo/, "Glúteo"], [/cuadric|quad/, "Cuádriceps"], [/isquio|femoral|hamstring/, "Isquiotibiales"], [/pecho|pector/, "Pecho"],
+    [/lumbar|espalda baja/, "Espalda baja"], [/trapecio/, "Trapecio"], [/espalda|dorsal|jalon/, "Espalda"], [/biceps/, "Bíceps"], [/triceps/, "Tríceps"],
+    [/antebrazo|forearm/, "Antebrazo"], [/abdom|core|\babs\b/, "Abdomen"], [/pantorrilla|gemelo|soleo|calf/, "Pantorrilla"], [/aductor/, "Aductores"], [/abductor/, "Abductores"]];
+  for (const [re, n] of r) if (re.test(s)) return n;
+  return String(t).trim();
+}
+const ayudaDe = (txt, prin) => [...new Set(String(txt || "").split(/[,;\/+]/).map(musCanon).filter(m => m && m !== prin))];
+const FACTS = [0.25, 0.5, 0.75, 1];
+const factInd = () => { try { const v = parseFloat(localStorage.getItem("ffd-fact-ind")); if (FACTS.indexOf(v) >= 0) return v; } catch(e){} return 0.5; };
+const fmtN = n => String(Math.round(n * 10) / 10).replace(".", ",");
+function calcVol(k){
+  const dir = {}, ind = {}, f = factInd(); let sin = 0;
+  (k == null ? E.datos.dias : [E.datos.dias[k]]).filter(Boolean).forEach(dia => dia.ej.forEach(e => {
+    if (!e.n || !e.series) return;
+    const b = E.bib[e.n.toLowerCase()], m = b && musCanon(b.musculo);
+    if (!m){ sin++; return; }
+    dir[m] = (dir[m] || 0) + e.series;
+    ayudaDe(b.ayuda, m).forEach(a => ind[a] = (ind[a] || 0) + e.series * f);
+  }));
+  const rows = [...new Set([...Object.keys(dir), ...Object.keys(ind)])].map(m => ({ m, d: dir[m] || 0, i: ind[m] || 0 })).sort((a, b) => (b.d + b.i) - (a.d + a.i));
+  return { rows, sin };
+}
+function pintaVol(){
+  const V = $("edVol"); if (!V || !E.datos) return;
+  const dias = E.datos.dias; if (E.vk != null && !dias[E.vk]) E.vk = null;
+  const { rows, sin } = calcVol(E.vk), tope = Math.max(1, ...rows.map(r => r.d + r.i)), f = factInd();
+  V.innerHTML = '<div class="vh"><span class="lbd" style="margin:0">Volumen semanal</span><select id="vSel" aria-label="Qué días contar"><option value="">Semana completa</option>' +
+    dias.map((x, k) => '<option value="' + k + '"' + (E.vk === k ? ' selected' : '') + '>' + esc([x.etiqueta, x.nombre].filter(Boolean).join(" · ") || "Día " + (k + 1)) + '</option>').join("") + '</select></div>' +
+    (rows.length ? rows.map(r => '<div class="vr"><div class="t"><span>' + esc(r.m) + '</span><b>' + fmtN(r.d) + (r.i ? ' <i>+ ' + fmtN(r.i) + '</i>' : '') + '</b></div>' +
+      '<div class="vb"><div class="vd" style="width:' + (r.d / tope * 100) + '%"></div><div class="vi" style="width:' + (r.i / tope * 100) + '%"></div></div></div>').join("")
+      : '<div class="vacio2" style="padding:14px 0">Aún no hay ejercicios con músculo asignado en la Bitácora.</div>') +
+    '<div class="vleg"><span><s class="vd"></s>Directo</span><span><s class="vi"></s>Indirecto</span></div>' +
+    (sin ? '<div class="vwarn">⚠ Sin músculo asignado: ' + sin + (sin === 1 ? ' ejercicio' : ' ejercicios') + ' (complétalo en la Bitácora)</div>' : '') +
+    '<div class="vf">Cada serie indirecta cuenta <select id="vF" aria-label="Cuánto cuenta el indirecto">' + FACTS.map(n => '<option value="' + n + '"' + (n === f ? ' selected' : '') + '>×' + fmtN(n) + '</option>').join("") + '</select></div>';
+  $("vSel").onchange = ev => { E.vk = ev.target.value === "" ? null : +ev.target.value; pintaVol(); };
+  $("vF").onchange = ev => { try { localStorage.setItem("ffd-fact-ind", ev.target.value); } catch(e){} pintaVol(); };
 }
 function nuevoDia(){
   const d = E.datos, usadas = d.dias.map(x => x.etiqueta);
@@ -1525,7 +1637,7 @@ let BIB = [], bibBus = "";
 // La Bitácora es la tabla "biblioteca" de Supabase: lo que ves aquí es lo que ven tus asesorados
 function fusionaBib(remotos){
   return (remotos || []).filter(r => r && r.nombre)
-    .map(r => ({ nombre: r.nombre, musculo: r.musculo || "", descanso: r.descanso || "", notas: r.tecnica || "", video_url: r.video_url || "" }))
+    .map(r => ({ nombre: r.nombre, musculo: r.musculo || "", descanso: r.descanso || "", notas: r.tecnica || "", video_url: r.video_url || "", ayuda: r.ayuda || "" }))
     .sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
 }
 function descansoTxtASeg(txt){
@@ -1666,6 +1778,8 @@ function pintaBib(sqlFallback){
         '<label class="lb" style="margin-top:4px">Ejercicio</label><input class="in" id="bNom" placeholder="Ej. Barbell Glute Bridge">' +
         '<div class="g2" style="margin-top:4px"><div><label class="lb">Músculo</label><input class="in" id="bMus" placeholder="Ej. Glúteo"></div>' +
           '<div><label class="lb">Descanso</label><input class="in" id="bDes" placeholder="Ej. 2-3 min"></div></div>' +
+        '<label class="lb">Músculos que ayudan (opcional, para el volumen indirecto)</label><input class="in" id="bAy" list="bMusL" placeholder="Ej. Tríceps, Hombro anterior">' +
+        '<datalist id="bMusL">' + MUS.map(m => '<option value="' + m + '">').join("") + '</datalist>' +
         '<label class="lb">Notas / técnica</label><textarea class="in" id="bNot" rows="2" placeholder="Indicaciones de técnica o ejecución"></textarea>' +
         '<label class="lb">URL del video (opcional)</label><input class="in" id="bVid" placeholder="https://youtube.com/...">' +
         '<div class="acc2"><div class="fl"></div><button class="bt p" id="bAdd">Guardar ejercicio</button></div>' +
@@ -1677,7 +1791,7 @@ function pintaBib(sqlFallback){
       '<div class="row h" style="grid-template-columns:1.3fr .9fr .7fr 1.4fr .8fr auto"><div>Ejercicio</div><div>Músculo</div><div>Descanso</div><div>Notas / técnica</div><div>Video</div><div></div></div>' +
       (items.length ? items.map(x => '<div class="row" style="grid-template-columns:1.3fr .9fr .7fr 1.4fr .8fr auto;cursor:default">' +
         '<div><b>' + esc(x.nombre) + '</b></div>' +
-        '<div>' + (x.musculo ? '<span class="pill p-n">' + esc(x.musculo) + '</span>' : '<span class="gr">—</span>') + '</div>' +
+        '<div>' + (x.musculo ? '<span class="pill p-n">' + esc(x.musculo) + '</span>' : '<span class="gr">—</span>') + (x.ayuda ? '<div class="gr" style="font-size:11px;margin-top:4px">+ ' + esc(x.ayuda) + '</div>' : '') + '</div>' +
         '<div class="gr">' + esc(x.descanso || "—") + '</div>' +
         '<div class="gr" style="white-space:normal">' + esc(x.notas || "—") + '</div>' +
         '<div>' + (x.video_url ? '<a href="' + esc(x.video_url) + '" target="_blank" rel="noopener" style="color:#5E9BEE;text-decoration:none;font-weight:700">▶ Ver video</a>' : '<span class="gr">Sin video</span>') + '</div>' +
@@ -1765,8 +1879,13 @@ function pintaBib(sqlFallback){
     list.map(x => "  (" + qSql(x.nombre) + ", " + qTxt(x.musculo) + ", " + qTxt(x.descanso) + ", " + qTxt(x.notas) + ", " + qTxt(x.video_url) + ")").join(",\n") +
     "\nON CONFLICT (nombre) DO UPDATE SET musculo = EXCLUDED.musculo, descanso = EXCLUDED.descanso, tecnica = EXCLUDED.tecnica, video_url = EXCLUDED.video_url;";
   const sube = async (list) => {
-    const bodyFull = list.map(x => ({ nombre: x.nombre, musculo: x.musculo || "", descanso: x.descanso || "", tecnica: x.notas || "", video_url: x.video_url || "" }));
+    const base = x => ({ nombre: x.nombre, musculo: x.musculo || "", descanso: x.descanso || "", tecnica: x.notas || "", video_url: x.video_url || "" });
+    const bodyFull = list.map(x => x.ayuda === undefined ? base(x) : { ...base(x), ayuda: x.ayuda });
     let r = await sb("/rest/v1/biblioteca?on_conflict=nombre", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: bodyFull });
+    if (!r.ok && list.some(x => x.ayuda !== undefined)){
+      const r1 = await sb("/rest/v1/biblioteca?on_conflict=nombre", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: list.map(base) });
+      if (r1.ok){ aviso("Se guardó el ejercicio, pero no los músculos que ayudan: corre 13_musculos_que_ayudan.sql en Supabase.", true); abreBib(); return false; }
+    }
     if (!r.ok){
       const bodyMin = list.map(x => ({ nombre: x.nombre, tecnica: x.notas || "", video_url: x.video_url || "" }));
       const r2 = await sb("/rest/v1/biblioteca?on_conflict=nombre", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: bodyMin });
@@ -1794,11 +1913,11 @@ function pintaBib(sqlFallback){
     finally { if ($("bImp")){ $("bImp").disabled = false; $("bImp").textContent = "Importar"; } }
   };
   $("bAdd").onclick = async () => {
-    const nombre = $("bNom").value.trim(), musculo = $("bMus").value.trim(), descanso = $("bDes").value.trim(), notas = $("bNot").value.trim(), video_url = $("bVid").value.trim();
+    const nombre = $("bNom").value.trim(), musculo = $("bMus").value.trim(), descanso = $("bDes").value.trim(), notas = $("bNot").value.trim(), video_url = $("bVid").value.trim(), ayuda = $("bAy").value.trim();
     if (!nombre) return aviso("Escribe el nombre del ejercicio.", true);
     $("bAdd").disabled = true;
     try {
-      if (await sube([{ nombre, musculo, descanso, notas, video_url }])){ aviso("Ejercicio guardado"); abreBib(); }
+      if (await sube([{ nombre, musculo, descanso, notas, video_url, ayuda }])){ aviso("Ejercicio guardado"); abreBib(); }
     } finally { if ($("bAdd")) $("bAdd").disabled = false; }
   };
   if ($("bCopSql")) $("bCopSql").onclick = () => {
@@ -1808,6 +1927,7 @@ function pintaBib(sqlFallback){
     const item = BIB.find(x => x.nombre === b.dataset.bed); if (!item) return;
     $("bNom").value = item.nombre || "";
     $("bMus").value = item.musculo || "";
+    $("bAy").value = item.ayuda || "";
     $("bDes").value = item.descanso || "";
     $("bNot").value = item.notas || "";
     $("bVid").value = item.video_url || "";
