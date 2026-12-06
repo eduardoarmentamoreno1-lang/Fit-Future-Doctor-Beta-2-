@@ -402,7 +402,7 @@ function aseguraDemo(forzar, soloId){
   let out = [];
   ids.forEach(id => {
     let d = leeDemo(id);
-    if (!d){ d = guardaDemo(id, DEMOS[id].ini()); }
+    if (!d){ d = guardaDemo(id, Object.assign(DEMOS[id].ini(), { activo: !!forzar })); }   // un demo solo aparece si lo pides
     else if (forzar){
       if (!d.activo){ d.activo = true; guardaDemo(id, d); }
       else { d = guardaDemo(id, DEMOS[id].ini()); }
