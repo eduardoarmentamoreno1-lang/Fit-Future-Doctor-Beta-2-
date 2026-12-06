@@ -607,7 +607,7 @@ function tarjeta(s){
   if (wa) { const a = document.createElement("a"); a.className = "b s"; a.style.textDecoration = "none"; a.textContent = "WhatsApp"; a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; acc.appendChild(a); }
   const errCoach = msg => {
     const m = String(msg || "");
-    if (/solo el coach/i.test(m)) return "Tu sesión (" + (S && S.correo ? S.correo : "actual") + ") no coincide con el correo/permiso configurado en la función 'autorizar' de Supabase.";
+    if (/solo el coach/i.test(m)) return "Tu cuenta (" + (S && S.correo ? S.correo : "actual") + ") no tiene rol 'coach' en Supabase (tabla perfiles). No tiene que ver con el correo de la persona a la que reenvías.";
     return m || "No se pudo. Intenta otra vez.";
   };
   const llama = async accion => {
