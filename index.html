@@ -161,6 +161,18 @@ main{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px}
  padding:13px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);
  display:none;align-items:center;gap:12px;z-index:40;max-width:456px;margin:0 auto;color:#fff}
 .crono.on{display:flex}
+.crono.fin{background:#1B5E2A}
+.sig{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;z-index:41;border:0;border-radius:14px;padding:14px;background:#0047A0;color:#fff;font:800 14px "Manrope",system-ui;box-shadow:0 12px 32px rgba(0,0,0,.42);cursor:pointer}
+.sig[hidden],.aviso-g[hidden]{display:none}
+body.consig .crono{bottom:calc(134px + env(safe-area-inset-bottom))}
+.aviso-g{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:456px;margin:0 auto;z-index:70;background:#1B2430;border:1px solid #2a3442;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font:700 13px "Manrope",system-ui;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.aviso-g button{background:none;border:0;color:#5E9BEE;font:800 13px "Manrope",system-ui;padding:6px 4px;cursor:pointer}
+.ej.bis{border-color:#14505f}.ej.bis.listo{border-color:var(--k1E4D2E)}
+.bis .sub2{border:1px solid #14505f;border-radius:14px;padding:4px 12px 12px;margin-top:12px;background:rgba(8,23,28,.55)}
+.bis .sub2 .sh{display:flex;align-items:center;gap:8px;margin-top:10px;font:800 15px "Manrope",system-ui}
+.bis .sub2 .ab{background:#0b3340;color:#22D3EE;border-radius:6px;padding:2px 8px;font-size:11px}
+.bis .sin{text-align:center;color:#22D3EE;font:800 11px "Manrope",system-ui;letter-spacing:.1em;margin-top:12px}
+.bis .sub2 .body,.bis .sub2 .campos{border:0}
 .crono .t{font-family:Anton,sans-serif;font-size:30px;letter-spacing:1px;line-height:1}
 .crono .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11.5px "Manrope",system-ui;letter-spacing:.6px;text-transform:uppercase;opacity:.92}
 .crono button{background:rgba(255,255,255,.18);border:none;color:#fff;font:700 12px "Manrope",system-ui;
@@ -686,6 +698,8 @@ html[data-tema="claro"] .campo-msg i{background:rgba(192,57,43,.14);color:#C0392
   #lista,#checkin,#guia{max-width:680px;margin:0 auto}
   .tabs{max-width:520px;bottom:14px;border:1px solid var(--k1C2129);border-radius:20px;padding:6px 10px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .crono{bottom:92px}
+  body.consig .crono{bottom:150px}
+  .sig{bottom:92px}
 }
 /* beta: franja roja arriba y latido en rojo (no ocupa espacio en el encabezado) */
 header{border-top:3px solid #FF8A80}
@@ -761,9 +775,10 @@ html[data-tema="oscuro"] .al{background:linear-gradient(160deg,#1a2336,#10131a);
 <div class="crono" id="crono">
   <div class="t" id="ct">0:00</div>
   <div class="l" id="cl">Descanso</div>
-  <button id="cdeshacer" style="display:none">Deshacer</button>
   <button id="csalta">Saltar</button>
 </div>
+<button class="sig" id="sig" hidden></button>
+<div class="aviso-g" id="avg" hidden><span>✓ Serie guardada</span><button id="avgD">Deshacer</button></div>
 
 <nav class="tabs" id="tabs">
   <button data-v="Inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>Inicio</button>
@@ -1209,7 +1224,7 @@ function muestra(v){
   const t = document.getElementById("hTitulo");
   t.hidden = v === "Entrenar" || v === "Inicio" || v === "Login";
   if (TITULOS[v]) t.innerHTML = esc(TITULOS[v][0]) + "<small>" + esc(TITULOS[v][1]) + "</small>";
-  if (v !== "Entrenar") cierraCrono();
+  if (v !== "Entrenar"){ cierraCrono(); ocultaSig(); ocultaAvg(); }
   pintaSemPill();
   repinta();
   if (v === "Entrenar"){ centraBarra("#sem"); centraBarra("#dias"); }
@@ -1258,7 +1273,8 @@ function pintaDias(){
 }
 
 function arranca(seg, nombre){
-  tSeg = seg;
+  tSeg = seg; audio();
+  document.getElementById("crono").classList.remove("fin"); document.getElementById("csalta").textContent = "Saltar";
   document.getElementById("cl").textContent = "Descanso · " + nombre;
   document.getElementById("crono").classList.add("on");
   if (tInt) clearInterval(tInt);
@@ -1266,15 +1282,16 @@ function arranca(seg, nombre){
     const m = Math.floor(tSeg / 60), s = tSeg % 60;
     document.getElementById("ct").textContent = m + ":" + String(s).padStart(2,"0");
     if (tSeg <= 0){ clearInterval(tInt); tInt = null;
-      document.getElementById("cl").textContent = "Listo · siguiente serie"; return; }
+      document.getElementById("cl").textContent = "¡Listo! · siguiente serie";
+      document.getElementById("crono").classList.add("fin"); document.getElementById("csalta").textContent = "Cerrar";
+      pit(988, .45); vibra([250, 100, 250]); return; }
     tSeg--;
   };
   tic(); tInt = setInterval(tic, 1000);
 }
 function cierraCrono(){
   if (tInt) clearInterval(tInt); tInt = null;
-  document.getElementById("crono").classList.remove("on");
-  document.getElementById("cdeshacer").style.display = "none";
+  document.getElementById("crono").classList.remove("on", "fin");
 }
 document.getElementById("csalta").onclick = cierraCrono;
 
@@ -1285,10 +1302,35 @@ function borra(c, s, d, nom){
   cola[c] = { semana: s, dia: d, ejercicio: nom, peso: "", reps: "", rir: "", notas: "" };
   guarda(); pinta(); vaciaCola();
 }
-document.getElementById("cdeshacer").onclick = () => {
-  if (ultimo) borra.apply(null, ultimo);
-  ultimo = null; cierraCrono();
+// Aviso "Serie guardada · Deshacer": 6 segundos, y desaparece. Deshacer borra lo que se acaba de registrar.
+let tAvg = null, sigDia = "";
+function ocultaAvg(){ clearTimeout(tAvg); document.getElementById("avg").hidden = true; }
+function ocultaSig(){ document.getElementById("sig").hidden = true; document.body.classList.remove("consig"); sigDia = ""; }
+document.getElementById("avgD").onclick = () => {
+  (ultimo || []).forEach(([c, s_, d_, nom]) => { delete datos[c]; cola[c] = { semana: s_, dia: d_, ejercicio: nom, peso: "", reps: "", rir: "", notas: "" }; });
+  ultimo = null; ocultaAvg(); ocultaSig(); cierraCrono(); guarda(); pinta(); vaciaCola();
 };
+// tras registrar: se queda en el ejercicio (abiertoK), arranca el descanso y ofrece "Siguiente"
+let abiertoK = null;
+function terminaReg(nuevos, ultIdx, key){
+  abiertoK = key;
+  if (nuevos.length){
+    const n = nuevos[nuevos.length - 1];
+    arranca(n.seg, nuevos.length > 1 ? nuevos.map(x => x.nom).join(" + ") : n.nom);
+    ultimo = nuevos.map(x => [x.c, semana, dia, x.nom]);
+    document.getElementById("avg").hidden = false; clearTimeout(tAvg); tAvg = setTimeout(ocultaAvg, 6000);
+  } else ocultaAvg();
+  pinta(); vaciaCola();
+  if (nuevos.length) muestraSig(ultIdx);
+}
+function muestraSig(ultIdx){
+  const ejs = PLAN[dia].ej; let j = ultIdx + 1;
+  while (j < ejs.length && hecho(datos[k(semana, dia, j)])) j++;
+  if (j >= ejs.length) return ocultaSig();
+  const b = document.getElementById("sig"); sigDia = semana + "|" + dia;
+  b.textContent = "Siguiente: " + ejs[j].n + " ›"; b.hidden = false; document.body.classList.add("consig");
+  b.onclick = () => { abiertoK = k(semana, dia, j); ocultaSig(); pinta(); const o = document.querySelector("#lista .ej.open"); if (o) o.scrollIntoView({ block: "start", behavior: "smooth" }); };
+}
 
 function avisoLista(L){
   if (tokenOk === false) return true;   // se está mostrando la pantalla de entrar
@@ -1342,8 +1384,9 @@ function pintaPesas(){
   }
   const ejs = PLAN[dia].ej;
   let hechos = 0, abierto = false;
+  if (sigDia && sigDia !== semana + "|" + dia) ocultaSig();
 
-  ejs.forEach((e, i) => {
+  const construye = (e, i, num, enPar) => {
     const nom = e.n; let u = unidad(dia, e);
     const d = datos[k(semana, dia, i)], listo = hecho(d);
     const prev = semana > 1 ? datos[k(semana - 1, dia, i)] : null;
@@ -1354,7 +1397,7 @@ function pintaPesas(){
 
     const top = document.createElement("div");
     top.className = "top";
-    top.innerHTML = '<div class="n">' + (listo ? "✓" : (i + 1)) + '</div>';
+    top.innerHTML = '<div class="n">' + (listo ? "✓" : num) + '</div>';
 
     const tt = document.createElement("div"); tt.className = "tt";
     const h3 = document.createElement("h3"); h3.textContent = nom; tt.appendChild(h3);
@@ -1423,7 +1466,7 @@ function pintaPesas(){
       body.appendChild(co);
     }
 
-    if (e.alta && TEC_N[e.alta.t]){
+    if (e.alta && TEC_N[e.alta.t] && !enPar){
       const tc = document.createElement("div"); tc.className = "tec " + e.alta.t;
       tc.innerHTML = '<div class="k">Cómo hacerla · ' + esc(TEC_N[e.alta.t]) + '</div><ol>' + tecPasos(e, e.desc || "lo habitual").map(x => '<li><span>' + x + '</span></li>').join("") + '</ol>' +
         (GUIADAS[e.alta.t] ? '<button type="button" class="go" id="go' + i + '">▶ Empezar guiada con cronómetro</button>' : '');
@@ -1500,8 +1543,8 @@ function pintaPesas(){
       if (av.dataset.err) { av.className = "aviso"; delete av.dataset.err; evalua(); }
       etiqueta();
     }));
-    bg.onclick = () => {
-      if (tokenOk === false) return;
+    const revisa = () => {
+      if (tokenOk === false) return false;
       const serie = iPeso.value !== "" && iReps.value !== "", nota = iNota.value.trim();
       const faltaCampo = (el, msg) => {
         el.classList.remove("sacude"); void el.offsetWidth;
@@ -1524,33 +1567,99 @@ function pintaPesas(){
         : !(R >= 1 && R <= 100 && R % 1 === 0) ? [iReps, "Las reps tienen que ser un número entero, de 1 en adelante."]
         : iRir.value !== "" && !(RI >= 0 && RI <= 10) ? [iRir, "El RIR va de 0 a 10."] : null;
       if (malo) return faltaCampo(malo[0], malo[1]);
+      return true;
+    };
+    const guardaReg = () => {
+      const serie = iPeso.value !== "" && iReps.value !== "", nota = iNota.value.trim();
       const c = k(semana, dia, i);
       // 1) local y pintar, 2) cola, 3) intentar mandar
       datos[c] = { peso: iPeso.value, reps: iReps.value, rir: iRir.value, notas: nota, sync: false };
-      const num = x => x === "" ? "" : Number(x);
+      const num_ = x => x === "" ? "" : Number(x);
       cola[c] = { semana: semana, dia: dia, ejercicio: nom,
-        peso: num(iPeso.value), reps: num(iReps.value), rir: num(iRir.value), notas: nota, unidad: u };
+        peso: num_(iPeso.value), reps: num_(iReps.value), rir: num_(iRir.value), notas: nota, unidad: u };
       guarda();
       if (serie) marcaUlt(dia);
-      if (!d && serie){  // registro nuevo: arranca el descanso y ofrece deshacer
-        arranca(e.seg, nom); ultimo = [c, semana, dia, nom];
-        document.getElementById("cdeshacer").style.display = "";
-      }
-      pinta(); vaciaCola();
+      return !d && serie ? { c: c, nom: nom, seg: e.seg } : null;   // registro nuevo: arranca el descanso
+    };
+    bg.onclick = () => {
+      if (!revisa()) return;
+      const n = guardaReg();
+      terminaReg(n ? [n] : [], i, k(semana, dia, i));
     };
     const bt = document.createElement("button"); bt.className = "timer";
     bt.textContent = d ? "Borrar" : "Descanso";
     bt.onclick = d
-      ? () => { if (confirm("¿Borrar el registro de " + nom + "?")) borra(k(semana, dia, i), semana, dia, nom); }
+      ? () => { if (confirm("¿Borrar el registro de " + nom + "?")){ abiertoK = k(semana, dia, i); borra(k(semana, dia, i), semana, dia, nom); } }
       : () => arranca(e.seg, nom);
     acc.appendChild(bg); acc.appendChild(bt);
     body.appendChild(acc);
 
     card.appendChild(body);
-    top.onclick = () => { card.classList.toggle("open"); };
-    if ((!listo && !abierto) || vidAbierto === k(semana, dia, i)){ card.classList.add("open"); abierto = abierto || !listo; }
-    L.appendChild(card);
-  });
+    card._x = { e: e, i: i, nom: nom, d: d, listo: listo, key: k(semana, dia, i), top: top, body: body, acc: acc, revisa: revisa, guardaReg: guardaReg };
+    return card;
+  };
+  // biserie / superserie: dos ejercicios emparejados se ven como UN solo cuadro
+  const armaPar = (cA, cB, num) => {
+    const A = cA._x, B = cB._x, al = A.e.alta, listo = A.listo && B.listo;
+    const card = document.createElement("div"); card.className = "ej bis" + (listo ? " listo" : "");
+    const top = document.createElement("div"); top.className = "top";
+    top.innerHTML = '<div class="n">' + (listo ? "✓" : num) + '</div>';
+    const tt = document.createElement("div"); tt.className = "tt";
+    const h3 = document.createElement("h3"); h3.textContent = A.nom + " + " + B.nom;
+    const tg = document.createElement("span"); tg.className = "tg " + al.t; tg.textContent = TEC_N[al.t]; h3.appendChild(tg); tt.appendChild(h3);
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.innerHTML = '<span><b>' + A.e.series + '</b> series</span><span>sin descansar entre los dos</span>' + (B.e.desc ? '<span>después ' + esc(B.e.desc) + '</span>' : '') + (A.d && B.d ? '<span><b>guardado</b></span>' : '');
+    tt.appendChild(meta); top.appendChild(tt);
+    const ch = document.createElement("div"); ch.className = "chev"; ch.textContent = "›"; top.appendChild(ch);
+    card.appendChild(top);
+    const body = document.createElement("div"); body.className = "body";
+    const tc = document.createElement("div"); tc.className = "tec " + al.t;
+    tc.innerHTML = '<div class="k">Cómo hacerla · ' + esc(TEC_N[al.t]) + '</div><ol>' + tecPasos(A.e, B.e.desc || "lo habitual").map(x => '<li><span>' + x + '</span></li>').join("") + '</ol>';
+    body.appendChild(tc);
+    [[A, "A"], [B, "B"]].forEach(([X, letra], q) => {
+      if (q) { const sn = document.createElement("div"); sn.className = "sin"; sn.textContent = "↓ SIN DESCANSAR ↓"; body.appendChild(sn); }
+      const sub = document.createElement("div"); sub.className = "sub2";
+      sub.innerHTML = '<div class="sh"><span class="ab">' + letra + '</span>' + esc(X.nom) + '</div>';
+      X.acc.remove();                                   // el botón de registrar es uno solo, abajo
+      while (X.body.firstChild) sub.appendChild(X.body.firstChild);
+      body.appendChild(sub);
+    });
+    const acc = document.createElement("div"); acc.className = "acc";
+    const bg = document.createElement("button"); bg.className = "guardar";
+    bg.textContent = listo ? "Guardar cambios" : "Registrar " + (al.t === "su" ? "superserie" : "biserie");
+    bg.onclick = () => {
+      if (!A.revisa() || !B.revisa()) return;
+      const nA = A.guardaReg(), nB = B.guardaReg(), nuevos = [nA, nB].filter(Boolean);
+      if (nuevos.length) nuevos[nuevos.length - 1].seg = B.e.seg;   // un solo descanso, el de la pareja
+      terminaReg(nuevos, B.i, A.key);
+    };
+    const bt = document.createElement("button"); bt.className = "timer";
+    bt.textContent = A.d || B.d ? "Borrar" : "Descanso";
+    bt.onclick = A.d || B.d
+      ? () => { if (confirm("¿Borrar el registro de " + A.nom + " y " + B.nom + "?")){ abiertoK = A.key;
+          [[A, 0], [B, 1]].forEach(([X]) => { const c = k(semana, dia, X.i); delete datos[c]; cola[c] = { semana: semana, dia: dia, ejercicio: X.nom, peso: "", reps: "", rir: "", notas: "" }; });
+          guarda(); pinta(); vaciaCola(); } }
+      : () => arranca(B.e.seg, A.nom + " + " + B.nom);
+    acc.appendChild(bg); acc.appendChild(bt); body.appendChild(acc);
+    card.appendChild(body);
+    card._x = { listo: listo, key: A.key, keyB: B.key };
+    top.onclick = () => { card.classList.toggle("open"); abiertoK = card.classList.contains("open") ? A.key : null; };
+    return card;
+  };
+  const ponAbierto = (card, kA, kB) => {
+    const listo = card._x.listo, enVista = ejs.some((_, q) => k(semana, dia, q) === abiertoK);
+    // abre: el que dejó abierto (o el último que registró); si no hay, el primero que falte
+    if (abiertoK === kA || (kB && abiertoK === kB) || (!enVista && !listo && !abierto) || vidAbierto === kA || (kB && vidAbierto === kB)){ card.classList.add("open"); abierto = abierto || !listo; }
+    if (!kB) card.querySelector(".top").onclick = () => { card.classList.toggle("open"); abiertoK = card.classList.contains("open") ? kA : null; };
+  };
+  let num = 0;
+  for (let i = 0; i < ejs.length; i++){
+    const e = ejs[i], p = ejs[i + 1], al = e.alta;
+    const par = al && (al.t === "bi" || al.t === "su") && al.rol !== 2 && p && p.alta && p.alta.rol === 2 && p.n === al.con && e.n === p.alta.con;
+    num++;
+    if (par){ const card = armaPar(construye(e, i, num, true), construye(p, i + 1, num, true), num); L.appendChild(card); ponAbierto(card, k(semana, dia, i), k(semana, dia, i + 1)); i++; }
+    else { const card = construye(e, i, num); L.appendChild(card); ponAbierto(card, k(semana, dia, i), null); }
+  }
 
   // el cardio de ese día, si el plan tiene días de la semana (Lun, Mar…)
   const w = PLAN[dia].dia, cp = SEMD.indexOf(w) >= 0 ? CPROG[w] : null;
