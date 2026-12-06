@@ -1337,6 +1337,7 @@ async function abreAsesorados(){
         A.ck[did] = (dm.checkins || []).slice();
         A.resp[did] = Object.keys(dm.resp || {}).map(w => Object.assign({ cliente_id: did, semana: Number(w) }, dm.resp[w]));
         A.car[did] = (dm.cardio || []).slice();
+        A.ses = A.ses || {}; A.ses[did] = (dm.sesiones || []).slice();
         A.cprog[did] = pub.cardio.map(c => ({ cliente_id: did, dia: c.dia, plantilla: c.t, minutos: c.min, indicaciones: c.nota }));
         A.cmeta[did] = [];
       }
@@ -1359,6 +1360,8 @@ async function abreFicha(id){
         todas("/rest/v1/cardio_registros?select=*&order=fecha.desc,id&cliente_id=eq." + id)]);
       if (!se.ok || !ck.ok || !ca.ok) throw new Error("historial");
       A.series[id] = se.data; A.ck[id] = ck.data; A.car[id] = ca.data; A.completo[id] = true;
+      const ss = await sb("/rest/v1/sesiones_entreno?select=*&order=inicio.desc&limit=60&cliente_id=eq." + id).catch(() => null);   // sin el SQL 15 simplemente no hay sesiones
+      A.ses = A.ses || {}; A.ses[id] = ss && ss.ok && Array.isArray(ss.data) ? ss.data : [];
       c._ = calcula(c);
     } catch(e){ aviso("No se pudo traer todo su historial; ves solo las últimas semanas.", true); }
   }
@@ -1643,11 +1646,16 @@ function fEntreno(c, L){
     }).join("");
     return ej ? '<div class="tr dia" style="' + cols + '"><div>' + esc(d.nombre) + (d.etiqueta ? ' · ' + esc(d.etiqueta) : '') + '</div></div>' + ej : '';
   }).join("");
+  const ses = ((A.ses || {})[c.id] || []).slice(0, 8), dur = v => v == null ? "sin finalizar" : Math.floor(v / 3600) ? Math.floor(v / 3600) + " h " + Math.round(v % 3600 / 60) + " min" : Math.round(v / 60) + " min";
+  const cSes = ses.length ? '<div class="cd notas" style="margin-top:12px"><div class="lb2">Duración de sus sesiones</div>' + ses.map(q =>
+    '<p><span>' + esc(new Date(q.inicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })) + ' · ' + esc(q.dia) + ' (semana ' + q.semana + '):</span> <b>' + dur(q.duracion_s) + '</b>' +
+    (q.total ? ' · ' + q.hechos + ' de ' + q.total + ' ejercicios' : '') + '</p>').join("") + '</div>' : '';
   L.innerHTML = '<div class="fil" style="margin-top:12px"><button class="fch' + (!verTodoE ? ' on' : '') + '" id="eU4">Últimas 4 semanas</button><button class="fch' + (verTodoE ? ' on' : '') + '" id="eTo">Todo el plan</button>' +
       '<div class="fl"></div><button class="fch' + (soloEst ? ' on' : '') + '" id="eEs">Solo los que no suben</button></div>' +
     (dias.length ? '<div class="tt"><div class="tr h" style="' + cols + '"><div>Ejercicio · meta</div>' + ws.map(w => '<div>Semana ' + w + (w === hasta ? ' (esta)' : '') + '</div>').join("") + '<div>Tendencia</div></div>' +
       (filas || '<div class="vacio2">Ningún ejercicio en este filtro.</div>') + '</div>' : '<div class="vacio">Todavía no tiene plan publicado.</div>') +
     (notas.length ? '<div class="cd notas" style="margin-top:12px"><div class="lb2">Sus notas</div>' + notas.map(n => '<p><span>📝 ' + esc(n.n) + ' · semana ' + n.w + ':</span> "' + esc(n.t) + '"</p>').join("") + '</div>' : '') +
+    cSes +
     '<p class="nota2">Se muestra lo que registró en cada ejercicio de su plan actual. Si renombraste un ejercicio o un día, lo anterior queda con el nombre viejo.</p>';
   $("eU4").onclick = () => { verTodoE = false; pintaFicha(); }; $("eTo").onclick = () => { verTodoE = true; pintaFicha(); }; $("eEs").onclick = () => { soloEst = !soloEst; pintaFicha(); };
 }

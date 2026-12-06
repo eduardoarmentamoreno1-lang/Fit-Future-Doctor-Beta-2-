@@ -180,6 +180,13 @@ main{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px}
 @keyframes salta{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.paso.sigue .ej,.paso.nuevo .ej,.paso.nuevo .dot{animation:none}}
 .crono.fin{background:#1B5E2A}
+/* sesión: cronómetro fijo arriba, empezar y finalizar */
+.sesbar{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:10px;background:#0047A0;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;margin:0 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.35);color:#fff;font:700 13px "Manrope",system-ui}
+.sesbar i{width:9px;height:9px;border-radius:50%;background:#22D3EE;flex:none;animation:brilla 2.6s ease-in-out infinite}
+.sesbar b{font:800 18px "Manrope",system-ui;font-variant-numeric:tabular-nums}.sesbar span{opacity:.8;font-size:12px;margin-left:auto;text-align:right}
+.sesgo,.sesfin{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin:0 0 12px;font:800 15px "Manrope",system-ui;color:#fff;background:#0047A0;cursor:pointer}
+.sesfin{margin:16px 0 0;background:transparent;border:1.5px solid #2F8F4A;color:#4ADE80}.sesfin.v{background:#1B5E2A;border-color:#1B5E2A;color:#fff}
+.sesres{text-align:center}.sesres .big{font:800 54px "Manrope",system-ui;color:#22D3EE;font-variant-numeric:tabular-nums;margin:6px 0 0}.sesres p{margin:4px 0;opacity:.75}
 .sig{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;z-index:41;border:0;border-radius:14px;padding:14px;background:#0047A0;color:#fff;font:800 14px "Manrope",system-ui;box-shadow:0 12px 32px rgba(0,0,0,.42);cursor:pointer}
 .sig[hidden],.aviso-g[hidden]{display:none}
 body.consig .crono{bottom:calc(134px + env(safe-area-inset-bottom))}
@@ -1063,6 +1070,9 @@ async function sincroniza(reg) {
         modo: reg.modo, intensidad: reg.int, minutos: reg.min, esfuerzo: reg.esf, detalle: reg.det || "", kcal: nul(reg.kcal) });
     } else if (reg.tipo === "cardioBorrar"){
       dm.cardio = (dm.cardio || []).filter(x => String(x.id) !== String(reg.id));
+    } else if (reg.tipo === "sesion"){
+      dm.sesiones = (dm.sesiones || []).filter(x => x.id !== reg.id);
+      dm.sesiones.unshift({ id: reg.id, cliente_id: did, semana: reg.semana, dia: reg.dia, inicio: reg.inicio, fin: reg.fin, duracion_s: reg.dur, hechos: reg.hechos, total: reg.total });
     } else {
       dm.series = (dm.series || []).filter(x => !(x.semana === reg.semana && x.dia === reg.dia && x.ejercicio === reg.ejercicio));
       dm.series.unshift({ cliente_id: did, semana: reg.semana, dia: reg.dia, ejercicio: reg.ejercicio,
@@ -1080,6 +1090,8 @@ async function sincroniza(reg) {
   else if (reg.tipo === "cardio") r = await sb("/rest/v1/cardio_registros?on_conflict=cliente_id,id", { method: "POST", prefer: fusiona,
     body: { id: String(reg.id), cliente_id: uid, fecha: reg.fecha, semana: reg.semana, actividad: reg.act, modo: reg.modo, intensidad: reg.int,
       minutos: reg.min, esfuerzo: reg.esf, detalle: reg.det || "", kcal: nul(reg.kcal) } });
+  else if (reg.tipo === "sesion") r = await sb("/rest/v1/sesiones_entreno?on_conflict=cliente_id,id", { method: "POST", prefer: fusiona,
+    body: { id: reg.id, cliente_id: uid, semana: reg.semana, dia: reg.dia, inicio: reg.inicio, fin: reg.fin, duracion_s: reg.dur, hechos: reg.hechos, total: reg.total } });
   else if (reg.tipo === "cardioBorrar") r = await sb("/rest/v1/cardio_registros?cliente_id=eq." + uid + "&id=eq." + encodeURIComponent(reg.id), { method: "DELETE" });
   else r = await sb("/rest/v1/series_registros?on_conflict=cliente_id,semana,dia,ejercicio", { method: "POST", prefer: fusiona,
     body: { cliente_id: uid, semana: reg.semana, dia: reg.dia, ejercicio: reg.ejercicio, peso: nul(reg.peso), reps: nul(reg.reps),
@@ -1351,6 +1363,34 @@ function muestraSig(ultIdx){
   b.onclick = () => { abiertoK = k(semana, dia, j); ocultaSig(); pinta(); const o = document.querySelector("#lista .ej.open"); if (o) o.scrollIntoView({ block: "start", behavior: "smooth" }); };
 }
 
+// ---------- sesión: cronómetro y "Finalizar sesión" ----------
+// Arranca con el botón o solo al registrar la primera serie. Guarda la hora de inicio (no un conteo): sigue corriendo aunque se cierre la app.
+const SESK = "ffdbeta-ses-" + ID, SES_MAX = 3 * 36e5; let SES = lee(SESK, null);   // { id, sem, dia, ini, ult }
+const guardaSes = () => { try { SES ? localStorage.setItem(SESK, JSON.stringify(SES)) : localStorage.removeItem(SESK); } catch(e){} };
+const tiempo = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+function subeSes(s, fin, dur){   // dur nulo = quedó abierta y se cerró sola: no se inventa una duración
+  const ejs = PLAN[s.dia] ? PLAN[s.dia].ej : [];
+  cola["ses|" + s.id] = { tipo: "sesion", id: s.id, semana: s.sem, dia: s.dia, inicio: new Date(s.ini).toISOString(), fin: new Date(fin).toISOString(), dur: dur,
+    hechos: ejs.filter((e, i) => hecho(datos[k(s.sem, s.dia, i)])).length, total: ejs.length };
+  guarda(); vaciaCola();
+}
+function iniciaSes(){ if (SES || !PLAN[dia]) return; const t = Date.now(); SES = { id: String(t), sem: semana, dia: dia, ini: t, ult: t }; guardaSes(); }
+function tocaSes(){ if (!SES) return iniciaSes(); SES.ult = Date.now(); guardaSes(); }
+function cierraVieja(){   // más de 3 h sin registrar nada: se cierra sola, sin duración
+  if (SES && Date.now() - SES.ult > SES_MAX){ const s = SES; SES = null; guardaSes(); subeSes(s, s.ult, null); }
+}
+function terminaSes(){
+  const s = SES; if (!s) return;
+  const ejs = PLAN[s.dia] ? PLAN[s.dia].ej : [], hs = ejs.filter((e, i) => hecho(datos[k(s.sem, s.dia, i)])).length;
+  if (hs < ejs.length && !confirm("Te faltan " + (ejs.length - hs) + " ejercicio" + (ejs.length - hs === 1 ? "" : "s") + ". ¿Finalizar de todos modos?")) return;
+  const fin = Date.now(), dur = Math.round((fin - s.ini) / 1000);
+  SES = null; guardaSes(); subeSes(s, fin, dur);
+  ocultaSig(); ocultaAvg(); cierraCrono(); pinta();
+  abreHoja('<div class="sesres"><div class="k">Sesión terminada</div><div class="big">' + tiempo(dur) + '</div><p>duración de tu sesión</p>' +
+    '<p><b>' + hs + ' de ' + ejs.length + '</b> ejercicios registrados</p></div>', "Listo");
+}
+setInterval(() => { cierraVieja(); document.querySelectorAll(".sest").forEach(x => { if (SES) x.textContent = tiempo((Date.now() - SES.ini) / 1000); }); }, 1000);
+
 function avisoLista(L){
   if (tokenOk === false) return true;   // se está mostrando la pantalla de entrar
   if (!DIAS.length){
@@ -1400,6 +1440,16 @@ function pintaPesas(){
     av.innerHTML = '<span>Estás viendo la <b>Semana ' + semana + '</b> (' + (est === "hecha" ? 'ya hecha' : 'pendiente') + ')</span><em>Ir a Semana ' + SEM_ACTUAL + ' (actual) ›</em>';
     av.onclick = () => { semana = SEM_ACTUAL; eligioSemana = false; pintaSemanas(); pinta(); pintaSemPill(); };
     L.appendChild(av);
+  }
+  cierraVieja();
+  if (SES){
+    const bar = document.createElement("div"); bar.className = "sesbar";
+    bar.innerHTML = '<i></i><b class="sest">' + tiempo((Date.now() - SES.ini) / 1000) + '</b><span>' + (SES.dia === dia && SES.sem === semana ? "Sesión en curso" : "Sesión en curso · " + esc(SES.dia) + " (S" + SES.sem + ")") + '</span>';
+    L.appendChild(bar);
+  } else {
+    const go = document.createElement("button"); go.type = "button"; go.className = "sesgo"; go.textContent = "▶ Empezar sesión";
+    go.onclick = () => { iniciaSes(); pinta(); };
+    L.appendChild(go);
   }
   const ejs = PLAN[dia].ej;
   let hechos = 0, abierto = false;
@@ -1597,7 +1647,7 @@ function pintaPesas(){
       cola[c] = { semana: semana, dia: dia, ejercicio: nom,
         peso: num_(iPeso.value), reps: num_(iReps.value), rir: num_(iRir.value), notas: nota, unidad: u };
       guarda();
-      if (serie) marcaUlt(dia);
+      if (serie){ marcaUlt(dia); tocaSes(); }
       return !d && serie ? { c: c, nom: nom, seg: e.seg } : null;   // registro nuevo: arranca el descanso
     };
     bg.onclick = () => {
@@ -1707,6 +1757,10 @@ function pintaPesas(){
   }
 
   const total = ejs.length;
+  if (SES){
+    const f = document.createElement("button"); f.type = "button"; f.className = "sesfin" + (hechos === total ? " v" : ""); f.textContent = "■ Finalizar sesión";
+    f.onclick = terminaSes; L.appendChild(f);
+  }
   document.getElementById("barra").style.width = (hechos / total * 100) + "%";
   document.getElementById("ptxt").textContent = hechos + " de " + total + " ejercicios";
   document.getElementById("pres").innerHTML = hechos === total
