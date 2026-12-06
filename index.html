@@ -1351,8 +1351,15 @@ function terminaReg(nuevos, ultIdx, key){
     ultimo = nuevos.map(x => [x.c, semana, dia, x.nom]);
     document.getElementById("avg").hidden = false; clearTimeout(tAvg); tAvg = setTimeout(ocultaAvg, 6000);
   } else ocultaAvg();
+  // serie nueva: se cierra este ejercicio y se abre el siguiente que falte (si ya no hay, todo queda cerrado)
+  if (nuevos.length){
+    const ejs = PLAN[dia].ej; let j = ultIdx + 1;
+    while (j < ejs.length && hecho(datos[k(semana, dia, j)])) j++;
+    abiertoK = j < ejs.length ? k(semana, dia, j) : null;
+    ocultaSig();
+  }
   pinta(); vaciaCola();
-  if (nuevos.length) muestraSig(ultIdx);
+  if (nuevos.length){ const o = document.querySelector("#lista .ej.open"); if (o) o.scrollIntoView({ block: "start", behavior: "smooth" }); }
 }
 function muestraSig(ultIdx){
   const ejs = PLAN[dia].ej; let j = ultIdx + 1;
