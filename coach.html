@@ -248,6 +248,11 @@ svg text{font-family:Manrope,system-ui,sans-serif}
 .tg.bi,.tg.su{background:#0b3340;color:#22D3EE}.tg.mr{background:#3a2410;color:#F0A54B}
 .exr.t-bi,.exr.t-su{border-left-color:#22D3EE}.exr.t-rp,.exr.t-cl,.exr.t-dr,.exr.t-ne,.exr.t-is,.exr.t-pa{border-left-color:#A78BFA}.exr.t-mr{border-left-color:#F0A54B}
 .tcs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.tcs .chip{padding:5px 10px;font-size:11px}.tcs .chip.on{border-color:#A78BFA;background:#241a45}
+.pk{background:#0D0F13;border:1px solid #1A1F26;border-radius:12px;padding:10px;margin-top:8px}
+.pkl{max-height:250px;overflow:auto;margin-top:6px}
+.pki{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#10141A;border:1px solid #1A1F26;border-radius:10px;padding:8px 10px;margin-top:5px;color:#fff;cursor:pointer;font:inherit}
+.pki b{flex:1;font-size:12.5px}.pki small{color:#8B949E;font-size:11px}.pki .v{color:#22D3EE;font-size:10.5px;font-weight:800}.pki .nvv{color:#F0A54B;font-size:10.5px;font-weight:800}.pki.on{border-color:#5E9BEE}
+.chip small{color:#6c7a8d;margin-left:3px}
 .tbox{background:#12101f;border:1px solid #3b2f66;border-radius:12px;padding:11px;margin-top:9px}
 .tbox ol{margin:8px 0 0 18px;font-size:12px;line-height:1.55;color:#C9D1D9}
 @media (max-width:1100px){.ed.ed3{grid-template-columns:200px minmax(0,1fr)}.edR{grid-column:1/-1;border-left:0;border-top:1px solid #1A1F26}}
@@ -973,7 +978,7 @@ function pintaCols(){
 const MUS = ["Pecho","Espalda","Espalda baja","Hombro anterior","Hombro lateral","Hombro posterior","Hombro","Bíceps","Tríceps","Antebrazo","Abdomen","Glúteo","Cuádriceps","Isquiotibiales","Aductores","Abductores","Pantorrilla","Trapecio"];
 const sinAc = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 function musCanon(t){
-  const s = sinAc(t); if (!s) return "";
+  const s = sinAc(t).split("/")[0].trim(); if (!s) return "";   // "Espalda baja / glúteo" cuenta como el primero
   if (/hombro|deltoid/.test(s)) return /poster|trasero/.test(s) ? "Hombro posterior" : /lateral/.test(s) ? "Hombro lateral" : /anterior|frontal/.test(s) ? "Hombro anterior" : "Hombro";
   const r = [[/gluteo/, "Glúteo"], [/cuadric|quad/, "Cuádriceps"], [/isquio|femoral|hamstring/, "Isquiotibiales"], [/pecho|pector/, "Pecho"],
     [/lumbar|espalda baja/, "Espalda baja"], [/trapecio/, "Trapecio"], [/espalda|dorsal|jalon/, "Espalda"], [/biceps/, "Bíceps"], [/triceps/, "Tríceps"],
@@ -1035,13 +1040,22 @@ const campo = (lab, html) => '<label class="lb">' + lab + '</label>' + html;
 const inp = (id, v, extra) => '<input class="in" id="' + id + '" value="' + esc(v) + '"' + (extra || '') + '>';
 const stp = (id, v) => '<div class="stp"><button data-s="' + id + '" data-v="-1" aria-label="Menos">−</button><span id="' + id + '">' + v + '</span><button data-s="' + id + '" data-v="1" aria-label="Más">+</button></div>';
 
+// selector de ejercicios por grupo muscular (los grupos salen del campo "Músculo" de la Bitácora)
+const GRUPOS = ["Pecho", "Espalda", "Hombro", "Bíceps", "Tríceps", "Cuádriceps", "Isquiotibiales", "Glúteo", "Pantorrilla", "Abdomen", "Otros"];
+function grupoDe(musculo){
+  const c = musCanon(musculo);
+  if (!c) return "Otros";
+  if (/^Hombro/.test(c)) return "Hombro";
+  if (c === "Espalda baja" || c === "Trapecio") return "Espalda";
+  return GRUPOS.indexOf(c) >= 0 ? c : "Otros";
+}
 function panelEj(P){
   const s = E.sel, dia = E.datos.dias[s.d], e = dia.ej[s.i], c = E.cli, b = E.bib[e.n.toLowerCase()];
   const h = E.regs.find(r => r.dia === dia.nombre && r.ejercicio === e.n && (r.peso != null || r.reps != null));
   P.insertAdjacentHTML("beforeend",
     '<span class="lb" style="margin-top:0">' + esc(dia.nombre) + ' · ejercicio ' + (s.i + 1) + '</span>' +
-    campo("Ejercicio", inp("pN", e.n, ' list="bibL" placeholder="Escribe o elige de tu biblioteca" autocomplete="off"') +
-      '<datalist id="bibL">' + Object.keys(E.bib).map(k => '<option value="' + esc(E.bib[k].nombre) + '">').join("") + '</datalist>') +
+    campo("Ejercicio", inp("pN", e.n, ' placeholder="Escribe un nombre o elige de tu Bitácora" autocomplete="off"') +
+      '<button type="button" class="bt sm" id="pPk" style="margin-top:6px" aria-expanded="false">📚 Elegir de la Bitácora</button><div id="pPick" hidden></div>') +
     '<div id="pVid"></div>' +
     '<div class="g3"><div>' + campo("Series", stp("pSe", e.series)) + '</div><div>' + campo("Reps mín", stp("pMi", e.min)) + '</div><div>' + campo("Reps máx", stp("pMa", e.max)) + '</div></div>' +
     '<div class="g3"><div>' + campo("RIR", inp("pR", e.rir, ' placeholder="2 o 2-1"')) + '</div><div>' + campo("Descanso", inp("pD", segTxt(e.seg), ' placeholder="2:30" inputmode="numeric"')) + '</div><div>' +
@@ -1105,6 +1119,30 @@ function panelEj(P){
     };
   };
   pintaTec();
+  // selector: grupo muscular → ejercicio (con buscador que mira todos los grupos)
+  const pick = $("pPick"), todos = Object.keys(E.bib).map(k => E.bib[k]).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  const cuenta = g => todos.filter(x => grupoDe(x.musculo) === g).length;
+  let q = "";
+  const pintaPick = () => {
+    const actual = E.bib[e.n.toLowerCase()];
+    if (!E.pg) E.pg = actual ? grupoDe(actual.musculo) : (GRUPOS.find(g => cuenta(g)) || "Todos");
+    const lista = q ? todos.filter(x => sinAc(x.nombre + " " + x.musculo).indexOf(sinAc(q)) >= 0) : todos.filter(x => E.pg === "Todos" || grupoDe(x.musculo) === E.pg);
+    pick.innerHTML = '<div class="pk"><input class="in" id="pkQ" placeholder="🔍 Buscar por nombre…" value="' + esc(q) + '" autocomplete="off">' +
+      '<div class="tcs"><button type="button" class="chip' + (E.pg === "Todos" && !q ? ' on' : '') + '" data-pg="Todos">Todos <small>' + todos.length + '</small></button>' +
+      GRUPOS.filter(g => cuenta(g)).map(g => '<button type="button" class="chip' + (E.pg === g && !q ? ' on' : '') + '" data-pg="' + g + '">' + g + ' <small>' + cuenta(g) + '</small></button>').join("") + '</div>' +
+      '<div class="lbd">' + (q ? 'Resultados · ' : esc(E.pg) + ' · ') + lista.length + '</div><div class="pkl">' +
+      (lista.length ? lista.map(x => '<button type="button" class="pki' + (x.nombre === e.n ? ' on' : '') + '" data-pe="' + esc(x.nombre) + '"><b>' + esc(x.nombre) + '</b><small>' + esc(x.musculo || "sin músculo") + '</small><span class="' + (x.video_url ? 'v' : 'nvv') + '">' + (x.video_url ? '▶ video' : 'sin video') + '</span></button>').join("")
+        : '<div class="vacio2" style="padding:14px 0">' + (todos.length ? 'Nada coincide.' : 'Tu Bitácora está vacía: escribe el nombre arriba.') + '</div>') + '</div></div>';
+    pick.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { E.pg = b.dataset.pg; q = ""; pintaPick(); });
+    pick.querySelectorAll("[data-pe]").forEach(b => b.onclick = () => {
+      $("pN").value = b.dataset.pe; $("pN").dispatchEvent(new Event("change"));
+      pick.hidden = true; $("pPk").setAttribute("aria-expanded", "false");
+    });
+    const bq = $("pkQ"); bq.oninput = () => { q = bq.value.trim(); const pos = bq.selectionStart; pintaPick(); const n = $("pkQ"); n.focus(); n.setSelectionRange(pos, pos); };
+  };
+  const abrePick = ab => { pick.hidden = !ab; $("pPk").setAttribute("aria-expanded", String(ab)); if (ab) pintaPick(); };
+  $("pPk").onclick = () => abrePick(pick.hidden);
+  if (!e.n && todos.length) abrePick(true);   // ejercicio nuevo: el selector sale abierto
   $("pN").oninput = ev => { set("n", ev.target.value); vid(); };
   $("pN").onchange = ev => {
     const x = E.bib[ev.target.value.trim().toLowerCase()];
