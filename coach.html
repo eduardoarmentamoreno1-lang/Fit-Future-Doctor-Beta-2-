@@ -636,8 +636,8 @@ const txt = d => JSON.stringify(norm(d));
 const hayCambios = () => E && E.cli && txt(E.datos) !== E.pubTxt;
 const segTxt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 const leeSeg = v => { v = String(v).trim(); const m = v.match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : (isNaN(parseFloat(v)) ? 120 : Math.round(parseFloat(v) * 60)); };
-const iniciales = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
-const nomCli = c => c.nombre || c.correo;
+const iniciales = n => String(n || "?").replace(" (tú)", "").split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+const nomCli = c => (c.nombre || c.correo) + (S && c.id === S.id ? " (tú)" : "");
 const primer = c => nomCli(c).split(/\s+/)[0];
 function semanaDe(c){ if (!c || !c.inicio) return null; const d = Math.floor((Date.now() - new Date(c.inicio + "T12:00").getTime()) / 864e5); return Math.min(c.semanas || 52, Math.max(1, Math.floor(d / 7) + 1)); }
 const minutosDia = d => Math.round(d.ej.reduce((t, e) => t + (e.series || 1) * ((e.seg || 120) + 45), 0) / 60 / 5) * 5;
@@ -655,7 +655,7 @@ async function abrePlanes(){
   main().innerHTML = '<div class="ed"><div class="vacio2">Cargando tus asesorados…</div></div>';
   try {
     const [c, b, pl] = await Promise.all([
-      sb("/rest/v1/perfiles?rol=eq.cliente&select=id,nombre,correo,inicio,semanas,objetivo,dias_semana,estado&order=nombre"),
+      sb("/rest/v1/perfiles?or=(rol.eq.cliente,id.eq." + S.id + ")&select=id,nombre,correo,inicio,semanas,objetivo,dias_semana,estado&order=nombre"),
       sb("/rest/v1/biblioteca?select=*"),
       sb("/rest/v1/plantillas?select=*&order=nombre")]);
     if (c.status === 401) return salir();
@@ -1072,7 +1072,7 @@ async function abreAsesorados(){
   try {
     // la lista solo necesita lo reciente; la ficha trae el historial completo de esa persona al abrirla
     const rs = await Promise.all([
-      sb("/rest/v1/perfiles?rol=eq.cliente&select=*&order=nombre"),
+      sb("/rest/v1/perfiles?or=(rol.eq.cliente,id.eq." + S.id + ")&select=*&order=nombre"),
       sb("/rest/v1/planes_dias?select=cliente_id,nombre,etiqueta,orden,planes_ejercicios(nombre,series,rep_min,rep_max,rir,orden)&order=orden&planes_ejercicios.order=orden"),
       todas("/rest/v1/series_registros?" + SERIES_COLS + "&actualizado_en=gte." + desde(35)),
       todas("/rest/v1/checkins?select=*&order=semana,cliente_id&actualizado_en=gte." + desde(120)),
@@ -1181,7 +1181,7 @@ function pillPago(c){
 }
 
 function pintaLista(){
-  const L = A.cli, act = L.filter(c => c.estado !== "pausado" && !isDemo(c.id));   // los demos se ven en la lista pero no cuentan
+  const L = A.cli, act = L.filter(c => c.estado !== "pausado" && !isDemo(c.id) && c.id !== S.id);   // tú y los demos se ven en la lista pero no cuentan
   const tot = act.reduce((t, c) => t + c._.nd, 0), hech = act.reduce((t, c) => t + Math.min(c._.nd, c._.hechos), 0);
   const ckRec = act.filter(c => c._.ckDe(c._.sem)).length, nAt = act.filter(c => c._.atencion).length, sinCk = act.filter(c => c._.sem > 1 && !c._.ckDe(c._.sem - 1)).length;
   let items = L.filter(c => filtroA === "pausados" ? c.estado === "pausado" : c.estado !== "pausado")
