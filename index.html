@@ -1063,6 +1063,7 @@ let cargando = !!ID, intentosCarga = 0;
 async function traeServidor(){
   if (!ID || !SESION) return;
   cargando = true;
+  let alPide = null;
   try {
     let x;
     if (SESION.demo){
@@ -1085,7 +1086,9 @@ async function traeServidor(){
         alim: dm.alim || (did === DEMO2_ID ? { kcal: 1900, proteina: 120, carbos: 210, grasas: 63, indicaciones: "Reparte la proteína en 3 o 4 comidas. Pésate 3 mañanas por semana." } : null)
       }};
     } else {
-      x = await sb("/rest/v1/rpc/app_estado", { method: "POST", body: {}, ms: 12000 });
+      // en paralelo para no sumar espera con datos móviles; sin plan guardado se espera más
+      alPide = sb("/rest/v1/alimentacion?select=*", { ms: 8000 }).catch(() => null);
+      x = await sb("/rest/v1/rpc/app_estado", { method: "POST", body: {}, ms: DIAS.length ? 12000 : 30000 });
       if (x.status === 401){ sinAcceso(); return; }
       if (!x.ok || !x.data || !x.data.perfil) throw new Error("servidor");   // se reintenta abajo
     }
@@ -1097,8 +1100,8 @@ async function traeServidor(){
     }
     if (!SESION.demo){
       // 404 = falta correr 11_alimentacion.sql; sin señal se queda la que ya tenía
-      const al = await sb("/rest/v1/alimentacion?select=*&cliente_id=eq." + encodeURIComponent(P.id), { ms: 8000 }).catch(() => null);
-      r.alim = al && al.ok ? al.data[0] || null : al && al.status === 404 ? null : ALIM;
+      const al = await alPide;
+      r.alim = al && al.ok ? al.data.find(f => f.cliente_id === P.id) || null : al && al.status === 404 ? null : ALIM;
     }
     ROL = P.rol; r.semanas = P.semanas; r.nombre = P.nombre; r.peso = P.peso_kg; r.videos = {};
     (r.plan || []).forEach(d => d.ej.forEach(e => { if (e.video) r.videos[e.n] = e.video; }));
