@@ -655,7 +655,7 @@ async function abrePlanes(){
   main().innerHTML = '<div class="ed"><div class="vacio2">Cargando tus asesorados…</div></div>';
   try {
     const [c, b, pl] = await Promise.all([
-      sb("/rest/v1/perfiles?or=(rol.eq.cliente,id.eq." + S.id + ")&select=id,nombre,correo,inicio,semanas,objetivo,dias_semana,estado&order=nombre"),
+      sb("/rest/v1/perfiles?or=(rol.eq.cliente,id.eq." + S.id + ")&select=id,nombre,correo,inicio,semanas,objetivo,dias_semana,estado,descanso_dias&order=nombre"),
       sb("/rest/v1/biblioteca?select=*"),
       sb("/rest/v1/plantillas?select=*&order=nombre")]);
     if (c.status === 401) return salir();
@@ -761,6 +761,8 @@ function pintaEditor(){
         '<button type="button" class="ed-cli-clr" id="edCliTog" aria-label="Ver lista de asesorados">▾</button>' +
         '<div class="ed-cli-drop" id="edCliDrop" hidden></div></div>' +
       '<div class="fl"></div><span class="est2" id="edEst"></span>' +
+      '<label class="lbx" style="display:flex;align-items:center;gap:6px">Entrena <select class="bt sm" id="edDesc" style="width:auto" aria-label="Cómo entrena">' +
+        '<option value="">por días fijos de la semana</option>' + [1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (Number(c.descanso_dias) === n ? ' selected' : '') + '>con ' + n + (n === 1 ? ' día' : ' días') + ' de descanso entre sesiones</option>').join("") + '</select></label>' +
       (demo ? '<button class="bt" id="edAppDemo">Abrir app como ' + esc(primer(c)) + '</button><button class="bt sm r" id="edDelDemo">Quitar demo</button>' : '') +
       '<button class="bt" id="edVer">Ver como la ve ' + esc(primer(c)) + '</button><button class="bt" id="edCop">Copiar de…</button><button class="bt p" id="edPub">Publicar</button></div>' +
     '<div class="plt"><span class="lbx">Plantillas:</span>' + E.plantillas.map(p => '<button class="chip' + (E.sel && E.sel.t === "plt" && E.sel.id === p.id ? ' on' : '') + '" data-pl="' + p.id + '">' + esc(p.nombre) + '</button>').join("") +
@@ -811,6 +813,13 @@ function pintaEditor(){
       abrePlanes(); aviso("Usuario demo quitado");
     });
   }
+  $("edDesc").onchange = async () => {
+    const v = $("edDesc").value ? Number($("edDesc").value) : null;
+    if (demo){ const dm = leeDemo(c.id) || DEMOS[c.id].ini(); dm.cli.descanso_dias = v; guardaDemo(c.id, dm); c.descanso_dias = v; return aviso("Guardado (demo)"); }
+    const r = await sb("/rest/v1/perfiles?id=eq." + c.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { descanso_dias: v } }).catch(() => null);
+    if (!r || !r.ok){ $("edDesc").value = c.descanso_dias || ""; return aviso(r && r.status === 400 ? "Falta correr 12_descanso_entre_sesiones.sql en Supabase." : "No se pudo guardar. Intenta otra vez.", true); }
+    c.descanso_dias = v; aviso(v ? "Listo: " + primer(c) + " verá qué sigue y cuándo toca" : primer(c) + " vuelve a días fijos de la semana");
+  };
   $("edVer").onclick = () => abre({ t: "ver" });
   $("edCop").onclick = () => abre({ t: "copia" });
   $("edGP").onclick = () => abre({ t: "gplt" });

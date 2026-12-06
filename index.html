@@ -750,7 +750,7 @@ html[data-tema="oscuro"] .al{background:linear-gradient(160deg,#1a2336,#10131a);
 
 <script>
 // La rutina, videos, guía y check-ins vienen del Sheets de cada asesorado (vía Apps Script)
-let PLAN = {}, VID = {}, DIAS = [], SEMANAS = 4, GUIA = [], SEM_ACTUAL = 1, NOMBRE = "", CPROG = {}, CMETA = null, PESO_REG = 0, ALIM = null;
+let PLAN = {}, VID = {}, DIAS = [], SEMANAS = 4, GUIA = [], SEM_ACTUAL = 1, NOMBRE = "", CPROG = {}, CMETA = null, PESO_REG = 0, ALIM = null, DESC = 0;
 let APR = { avisos: [], conceptos: [], dudas: [] };
 let RESP = {};   // respuestas de tu coach a tus check-ins: semana → { texto, fecha }   // avisos, conceptos y dudas: los escribe el coach en FFD Control
 // SVG en vez de "▶": en iPhone/Android ese carácter se pinta como emoji
@@ -968,7 +968,7 @@ const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g,
 function usaRutina(r){
   PLAN = {}; r.plan.forEach(d => PLAN[d.nombre] = { dia: d.etiqueta, ej: d.ej });
   DIAS = r.plan.map(d => d.nombre); VID = r.videos || {}; SEMANAS = r.semanas || 4;
-  GUIA = r.guia || []; SEM_ACTUAL = Math.min(SEMANAS, Math.max(1, Number(r.semanaActual) || 1)); NOMBRE = r.nombre || NOMBRE; CPROG = r.cardioProg || {}; CMETA = r.cardioMeta || null; PESO_REG = Number(r.peso) || 0; ALIM = r.alim || null;
+  GUIA = r.guia || []; SEM_ACTUAL = Math.min(SEMANAS, Math.max(1, Number(r.semanaActual) || 1)); NOMBRE = r.nombre || NOMBRE; CPROG = r.cardioProg || {}; CMETA = r.cardioMeta || null; PESO_REG = Number(r.peso) || 0; ALIM = r.alim || null; DESC = Number(r.descanso) || 0;
   if (r.aprende) APR = r.aprende;
   RESP = r.resp || {};
   marcaAprende(); pintaYo(); pintaSemPill();
@@ -1063,7 +1063,7 @@ let cargando = !!ID, intentosCarga = 0;
 async function traeServidor(){
   if (!ID || !SESION) return;
   cargando = true;
-  let alPide = null;
+  let alPide = null, ultPide = null;
   try {
     let x;
     if (SESION.demo){
@@ -1078,7 +1078,7 @@ async function traeServidor(){
       const carD = (dm.cardio || []).map(c => ({ id: c.id, fecha: c.fecha, semana: c.semana, act: c.actividad, modo: c.modo, int: c.intensidad, min: c.minutos, esf: c.esfuerzo, det: c.detalle || "", kcal: c.kcal || null }));
       const prim = String(cli.nombre || "Demo").split(/\s+/)[0];
       x = { ok: true, data: {
-        perfil: { rol: "cliente", semanas: semMax, nombre: cli.nombre || "Demo", peso_kg: cli.peso_kg || 63.5 },
+        perfil: { rol: "cliente", semanas: semMax, nombre: cli.nombre || "Demo", peso_kg: cli.peso_kg || 63.5, descanso_dias: cli.descanso_dias || null },
         plan: (pub.dias || []).map(d => ({ nombre: d.nombre, etiqueta: d.etiqueta, ej: (d.ej || []).map(e => { const bm = bibMeta[String(e.n || "").toLowerCase()] || {}; return Object.assign({ video: bm.video_url || "" }, e); }) })),
         semanaActual: semAct, guia: pub.guia || [], cardioProg: cprog, cardioMeta: null,
         aprende: { avisos: [{ id: "demo-1", fecha: new Date().toISOString().slice(0, 10), tit: "Cuenta demo activa", txt: "Todo lo que publiques para " + prim + " en el Panel del coach → Planes aparece aquí al instante." }], conceptos: [], dudas: [] },
@@ -1087,6 +1087,7 @@ async function traeServidor(){
       }};
     } else {
       // en paralelo para no sumar espera con datos móviles; sin plan guardado se espera más
+      ultPide = sb("/rest/v1/series_registros?select=dia,actualizado_en&or=(peso.not.is.null,reps.not.is.null)&order=actualizado_en.desc&limit=1", { ms: 8000 }).catch(() => null);
       alPide = sb("/rest/v1/alimentacion?select=*", { ms: 8000 }).catch(() => null);
       x = await sb("/rest/v1/rpc/app_estado", { method: "POST", body: {}, ms: DIAS.length ? 12000 : 30000 });
       if (x.status === 401){ sinAcceso(); return; }
@@ -1103,13 +1104,18 @@ async function traeServidor(){
       const al = await alPide;
       r.alim = al && al.ok ? al.data.find(f => f.cliente_id === P.id) || null : al && al.status === 404 ? null : ALIM;
     }
+    r.descanso = P.descanso_dias || 0;
+    if (!SESION.demo){
+      const u = await ultPide;   // su último entreno guardado en el servidor (si es más nuevo que el del teléfono)
+      if (u && u.ok && u.data[0] && (!ULT || u.data[0].actualizado_en > ULT.t)){ ULT = { dia: u.data[0].dia, t: u.data[0].actualizado_en }; try { localStorage.setItem(ULTK, JSON.stringify(ULT)); } catch(e){} }
+    }
     ROL = P.rol; r.semanas = P.semanas; r.nombre = P.nombre; r.peso = P.peso_kg; r.videos = {};
     (r.plan || []).forEach(d => d.ej.forEach(e => { if (e.video) r.videos[e.n] = e.video; }));
     if (SESION.nombre !== P.nombre){ SESION.nombre = P.nombre; guardaSesion(); }
     intentosCarga = 0;
     tokenOk = true; try { localStorage.setItem(TOKOK, "1"); } catch(e){}
     {
-      const rutina = { plan: r.plan || [], videos: r.videos, semanas: r.semanas, semanaActual: r.semanaActual, guia: r.guia, nombre: r.nombre, cardioProg: r.cardioProg, cardioMeta: r.cardioMeta, aprende: r.aprende, peso: r.peso, resp: r.respuestas || {}, alim: r.alim };
+      const rutina = { plan: r.plan || [], videos: r.videos, semanas: r.semanas, semanaActual: r.semanaActual, guia: r.guia, nombre: r.nombre, cardioProg: r.cardioProg, cardioMeta: r.cardioMeta, aprende: r.aprende, peso: r.peso, resp: r.respuestas || {}, alim: r.alim, descanso: r.descanso };
       usaRutina(rutina); try { localStorage.setItem(RUTINA, JSON.stringify(rutina)); } catch(e){}
     }
     for (const c in r.datos){
@@ -1490,6 +1496,7 @@ function pintaPesas(){
       cola[c] = { semana: semana, dia: dia, ejercicio: nom,
         peso: num(iPeso.value), reps: num(iReps.value), rir: num(iRir.value), notas: nota, unidad: u };
       guarda();
+      if (serie) marcaUlt(dia);
       if (!d && serie){  // registro nuevo: arranca el descanso y ofrece deshacer
         arranca(e.seg, nom); ultimo = [c, semana, dia, nom];
         document.getElementById("cdeshacer").style.display = "";
@@ -1532,6 +1539,9 @@ function pintaPesas(){
 
 // ---------- INICIO ----------
 const SEMD = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+// "cada X días": el último día que entrenó y cuándo; de ahí sale qué sigue y cuándo toca
+const ULTK = "ffdbeta-ult-" + ID; let ULT = lee(ULTK, null);
+function marcaUlt(d){ ULT = { dia: d, t: new Date().toISOString() }; try { localStorage.setItem(ULTK, JSON.stringify(ULT)); } catch(e){} }
 const hoyCorto = () => ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][new Date().getDay()];
 const diaHecho = (s, d) => PLAN[d].ej.some((e, i) => hecho(datos[k(s, d, i)]));
 const IC_CASA_PESA = '<svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
@@ -1568,11 +1578,21 @@ function pintaInicio(){
   const L = document.getElementById("inicio"); L.innerHTML = "";
   if (avisoLista(L)) return;
   const s = SEM_ACTUAL, hoy = hoyCorto(), hechos = diasHechos(s);
-  const conFechas = DIAS.every(d => SEMD.indexOf(PLAN[d].dia) >= 0);
+  const conFechas = !DESC && DIAS.every(d => SEMD.indexOf(PLAN[d].dia) >= 0);
   const diaHoy = conFechas ? DIAS.find(d => PLAN[d].dia === hoy) : null;
   const pendiente = DIAS.find(d => !diaHecho(s, d));
   // qué le toca: el de hoy si no lo ha hecho; si no, el siguiente que le falte
-  const toca = diaHoy && !diaHecho(s, diaHoy) ? diaHoy : pendiente;
+  let toca = diaHoy && !diaHecho(s, diaHoy) ? diaHoy : pendiente, kInt = "";
+  if (DESC && DIAS.length){   // entrena cada X días: sigue el día después del último y avisa si todavía toca descansar
+    const iU = ULT ? DIAS.indexOf(ULT.dia) : -1;
+    toca = DIAS[(iU + 1) % DIAS.length];
+    kInt = "Hoy te toca";
+    if (iU >= 0){
+      const d0 = new Date(ULT.t); d0.setHours(0, 0, 0, 0); const h0 = new Date(); h0.setHours(0, 0, 0, 0);
+      const falta = DESC + 1 - Math.round((h0 - d0) / 864e5);
+      if (falta > 0){ const dd = new Date(h0); dd.setDate(dd.getDate() + falta); kInt = "Descansa hasta el " + dd.toLocaleDateString("es-MX", { weekday: "long", day: "numeric" }); }
+    }
+  }
 
   let strip = '';
   for (let x = 1; x <= SEMANAS; x++) strip += '<i class="' + estadoSemana(x, "ent") + '" title="Semana ' + x + '"></i>';
@@ -1584,10 +1604,10 @@ function pintaInicio(){
   if (toca){
     const ejs = PLAN[toca].ej;
     const min = Math.round(ejs.reduce((t, e) => t + (e.series || 1) * ((e.seg || 120) + 45), 0) / 60 / 5) * 5;
-    const k1 = toca === diaHoy ? "Hoy te toca" : conFechas && !diaHoy ? "Hoy descansas · lo que sigue" : "Lo que sigue";
+    const k1 = kInt ? kInt : toca === diaHoy ? "Hoy te toca" : conFechas && !diaHoy ? "Hoy descansas · lo que sigue" : "Lo que sigue";
     h += '<div class="in-hero">' + IC_CASA_PESA + '<div class="k">Semana ' + s + ' · ' + k1 + '</div><h2>' + esc(toca) + '</h2>' +
       '<p>' + ejs.length + (ejs.length === 1 ? ' ejercicio' : ' ejercicios') + ' · ≈ ' + min + ' min</p>' +
-      '<button id="inEmpezar">' + IC_PLAY.replace('<circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/>', '') + 'Empezar entrenamiento</button></div>';
+      '<button id="inEmpezar">' + IC_PLAY.replace('<circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/>', '') + (kInt.indexOf("Descansa") === 0 ? 'Empezar de todos modos' : 'Empezar entrenamiento') + '</button></div>';
   } else {
     h += '<div class="in-hero">' + IC_CASA_PESA + '<div class="k">Semana ' + s + ' completa</div><h2>¡Bien hecho!</h2>' +
       '<p>Hiciste tus ' + DIAS.length + ' entrenamientos de la semana.</p><button id="inEmpezar">Ver mi plan</button></div>';
