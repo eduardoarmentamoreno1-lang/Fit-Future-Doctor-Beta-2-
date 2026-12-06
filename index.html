@@ -526,6 +526,32 @@ html[data-tema="claro"] .av.nuevo p{color:#4A5668}
 .fila-ap small{display:block;font:500 11.5px "Manrope",system-ui;color:var(--k8B949E);margin-top:2px}
 .fila-ap em{font-style:normal;color:var(--k5B636D);font-size:18px}
 .rirt{cursor:pointer;text-decoration:underline dotted var(--k5E9BEE);text-underline-offset:3px}
+.tg{display:inline-block;font:800 9.5px "Manrope",system-ui;letter-spacing:.07em;border-radius:6px;padding:3px 7px;margin-left:8px;vertical-align:middle;background:#2a1d4d;color:#C4B0FF;text-transform:uppercase}
+.tg.bi,.tg.su{background:#0b3340;color:#22D3EE}.tg.mr{background:#3a2410;color:#F0A54B}
+.tec{border-radius:12px;padding:12px 14px;margin-top:10px;background:#12101f;border:1px solid #3b2f66}
+.tec.bi,.tec.su{background:#08171c;border-color:#14505f}.tec.mr{background:#1a1209;border-color:#5a3a14}
+.tec .k{font:800 10px "Manrope",system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#A78BFA}.tec.bi .k,.tec.su .k{color:#22D3EE}.tec.mr .k{color:#F0A54B}
+.tec ol{list-style:none;counter-reset:p;margin-top:8px}.tec li{counter-increment:p;display:flex;gap:10px;font-size:13.5px;line-height:1.45;margin-top:8px}
+.tec li:before{content:counter(p);flex:0 0 22px;height:22px;border-radius:50%;background:#1f2a44;color:#5E9BEE;text-align:center;font-weight:800;font-size:12px;line-height:22px}
+.tec .go{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;font:800 14px "Manrope",system-ui;background:#5b3fd0;color:#fff;cursor:pointer}
+.gl{position:fixed;inset:0;z-index:90;background:#0A0A0A;color:#fff;display:flex;justify-content:center}
+.gl>div{width:100%;max-width:480px;padding:18px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.gl .gt{display:flex;justify-content:space-between;align-items:center;font:800 11px "Manrope",system-ui;letter-spacing:.1em;color:#A78BFA}
+.gl .gx{background:none;border:0;color:#8895a7;font-size:22px;cursor:pointer;padding:0 4px}
+.gl h2{font:800 18px "Manrope",system-ui;margin:8px 0}
+.gl .gd{display:flex;gap:5px;margin:8px 0}.gl .gd i{flex:1;height:5px;border-radius:3px;background:#1f2834}.gl .gd i.d{background:#A78BFA}.gl .gd i.n{background:#A78BFA77}
+.gl .gc{margin:auto 0;text-align:center}
+.gl .gl1{font:800 12px "Manrope",system-ui;letter-spacing:.14em;text-transform:uppercase;color:#A78BFA}
+.gl .gb{font:68px/1.05 "Anton",Impact,sans-serif;margin:16px 0 8px}
+.gl .gs{font-size:13px;color:#8895a7}
+.gl .gr{width:200px;height:200px;border-radius:50%;margin:18px auto;display:flex;align-items:center;justify-content:center;flex-direction:column;border:10px solid #1f2834;border-top-color:#22D3EE;border-right-color:#22D3EE}
+.gl .gr b{font:84px/1 "Anton",Impact,sans-serif}
+.gl .gi{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px}
+.gl .gi button{width:52px;height:52px;border-radius:14px;border:1px solid #2a3442;background:#141a23;color:#fff;font-size:24px;cursor:pointer}
+.gl .gi input{width:96px;height:52px;border-radius:14px;border:1px solid #2a3442;background:#0b0f15;color:#fff;text-align:center;font:800 24px "Manrope",system-ui}
+.gl .gi label{font-size:11px;color:#8895a7;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.gl .gok{border:0;border-radius:14px;padding:16px;font:800 16px "Manrope",system-ui;background:#0047A0;color:#fff;cursor:pointer;margin-top:12px}
+.gl .gok.sec{background:#141a23;border:1px solid #2a3442}
 .velo{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .hoja{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--k14171C);border-top:1px solid var(--k242A33);border-radius:24px 24px 0 0;
   padding:12px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -1332,6 +1358,7 @@ function pintaPesas(){
 
     const tt = document.createElement("div"); tt.className = "tt";
     const h3 = document.createElement("h3"); h3.textContent = nom; tt.appendChild(h3);
+    if (e.alta && TEC_N[e.alta.t]){ const tg = document.createElement("span"); tg.className = "tg " + e.alta.t; tg.textContent = tecEtq(e.alta); h3.appendChild(tg); }
     const meta = document.createElement("div"); meta.className = "meta";
     meta.innerHTML = '<span><b>' + e.series + '</b> series</span><span><b>' + e.min + '-' + e.max +
       '</b> reps</span>' + (e.rir ? '<span class="rirt" role="button" aria-label="Qué es RIR ' + esc(e.rir) + '">RIR <b>' + esc(e.rir) + '</b></span>' : '') +
@@ -1396,6 +1423,14 @@ function pintaPesas(){
       body.appendChild(co);
     }
 
+    if (e.alta && TEC_N[e.alta.t]){
+      const tc = document.createElement("div"); tc.className = "tec " + e.alta.t;
+      tc.innerHTML = '<div class="k">Cómo hacerla · ' + esc(TEC_N[e.alta.t]) + '</div><ol>' + tecPasos(e, e.desc || "lo habitual").map(x => '<li><span>' + x + '</span></li>').join("") + '</ol>' +
+        (GUIADAS[e.alta.t] ? '<button type="button" class="go" id="go' + i + '">▶ Empezar guiada con cronómetro</button>' : '');
+      body.appendChild(tc);
+      const go = tc.querySelector(".go");
+      if (go) go.onclick = () => guiaAlta(e, u, iPeso, iReps, iRir, iNota, bg);   // los campos y el botón se crean más abajo
+    }
     const p = document.createElement("div");
     p.className = "prev" + (hecho(prev) ? "" : " none");
     p.innerHTML = hecho(prev)
@@ -2404,6 +2439,105 @@ function pintaYo(){
 document.getElementById("yo").onclick = () => { abreHoja('<div class="k">Tu cuenta</div><div id="hCuenta"></div>', "Cerrar"); pintaCuenta(document.getElementById("hCuenta")); };
 
 // hoja que sube desde abajo (concepto, recorrido, cuenta)
+// ---- técnicas de alta intensidad: explicación y guía con cronómetro ----
+const TEC_N = { bi: "Biserie", su: "Superserie", rp: "Rest-pause", mr: "Myo-reps", cl: "Cluster", dr: "Drop set", ne: "Negativas", is: "Isométrica", pa: "Parciales" };
+function tecPasos(e, desc){
+  const a = e.alta; if (!a) return [];
+  const R = e.min + "–" + e.max + " reps", b = x => "<b>" + esc(x) + "</b>", n = a.n;
+  switch (a.t){
+    case "rp": return ["Serie de " + b(R) + " hasta no poder más (RIR 0).", "Descansa " + b(a.pausa + " s") + ".", "Haz " + b(a.reps + " reps") + " más con el mismo peso.", n > 1 ? "Repite los dos pasos anteriores hasta completar " + b(n + " mini-series") + "." : ""].filter(Boolean);
+    case "mr": return ["Serie de activación: " + b(R) + ", cerca del fallo.", "Descansa " + b(a.pausa + " s") + " (unas " + Math.round(a.pausa / 2) + " respiraciones).", "Haz " + b(a.reps + " reps") + ". Repite hasta completar " + b(n + " mini-series") + "."];
+    case "cl": return ["Haz " + b(a.reps + " reps") + " y descansa " + b(a.pausa + " s") + ".", "Repite hasta completar " + b(a.b + " bloques") + " (" + a.reps * a.b + " reps en total)."];
+    case "dr": return ["Serie de " + b(R) + " cerca del fallo.", "Sin descansar, baja el peso " + b(a.pct + " %") + " y sigue hasta el fallo.", n > 1 ? "Repite la bajada hasta completar " + b(n + " caídas") + "." : ""].filter(Boolean);
+    case "ne": return ["En cada repetición, baja el peso en " + b(a.seg + " s") + ", controlado."];
+    case "is": return ["Haz una pausa de " + b(a.seg + " s") + " en la parte más difícil de cada repetición."];
+    case "pa": return ["Al llegar al fallo, sigue con " + b(a.reps + " reps parciales") + " (recorrido corto)."];
+    default: return a.rol === 2
+      ? ["Hazlo justo después de " + b(a.con || "su pareja") + ", sin descansar entre los dos.", "Al terminar, descansa " + b(desc) + "."]
+      : ["Haz " + b(e.n) + ", " + R + ".", "Sin descansar, pasa a " + b(a.con || "su pareja") + ".", "Al terminar los dos, descansa " + b(desc) + "."];
+  }
+}
+const tecEtq = a => TEC_N[a.t] + (a.t === "bi" || a.t === "su" ? (a.rol === 2 ? " · 2 de 2" : " · 1 de 2") : "");
+const GUIADAS = { rp: 1, mr: 1, cl: 1, dr: 1 };
+function guiaAlta(e, u, iPeso, iReps, iRir, iNota, bg){
+  const a = e.alta, t = a.t, R = e.min + "–" + e.max, st = [];
+  audio();
+  let wl = null; try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => wl = w).catch(() => {}); } catch(_){}
+  const rep = (big, sub, x) => st.push(Object.assign({ k: "rep", big: big, sub: sub }, x || {}));
+  const mini = (String(a.reps || "").match(/\d+/) || [3])[0];
+  if (t === "rp" || t === "mr"){
+    rep(R + " REPS", t === "rp" ? "Hasta quedar sin reps de reserva (RIR 0)" : "Serie de activación, cerca del fallo", { main: 1, def: e.max });
+    for (let i = 0; i < a.n; i++){ st.push({ k: "pausa", seg: a.pausa }); rep(a.reps + " REPS", "Mismo peso · mini-serie " + (i + 1) + " de " + a.n, { def: +mini, ya: 1 }); }
+  } else if (t === "cl"){
+    for (let i = 0; i < a.b; i++){ if (i) st.push({ k: "pausa", seg: a.pausa }); rep(a.reps + " REPS", "Bloque " + (i + 1) + " de " + a.b, { main: i === 0, def: a.reps, ya: i > 0 }); }
+  } else {
+    rep(R + " REPS", "Cerca del fallo", { main: 1, def: e.max });
+    for (let i = 0; i < a.n; i++) rep("BAJA " + a.pct + " %", "Sin descansar · sigue hasta el fallo", { baja: 1, def: Math.max(1, e.min), ya: 1 });
+  }
+  let i = 0, peso = iPeso.value, tI = null; const vals = st.map(x => x.def);
+  const v = document.createElement("div"); v.className = "gl"; document.body.appendChild(v);
+  const cierra = () => { if (tI) clearInterval(tI); tI = null; try { wl && wl.release(); } catch(_){} v.remove(); };
+  const fmt = n => String(Math.round(n * 2) / 2).replace(".", ",");
+  const pasoSig = () => { if (tI) clearInterval(tI); tI = null; i++; pinta(); };
+  function pinta(){
+    const fin = i >= st.length, x = st[i];
+    const dots = st.map((_, j) => '<i class="' + (j < i ? "d" : j === i ? "n" : "") + '"></i>').join("");
+    let cuerpo, pie = "";
+    if (fin){
+      const rs = vals.filter((_, j) => st[j].k === "rep");
+      cuerpo = '<div class="gc"><div class="gl1">' + esc(TEC_N[t]) + ' completa</div><div class="gb">' + rs.join(" + ") + '</div><div class="gs">' + rs.reduce((p, q) => p + q, 0) + ' reps en total · ' + esc(peso) + ' ' + u + '</div></div>';
+      pie = '<button class="gok" id="glOk">Registrar serie</button>';
+    } else if (x.k === "pausa"){
+      cuerpo = '<div class="gc"><div class="gl1" style="color:#5E9BEE">Descansa · respira</div><div class="gr"><b id="glN">' + x.seg + '</b><span class="gs">segundos</span></div><div class="gs">Te aviso con sonido y vibración cuando toque volver</div></div>';
+      pie = '<button class="gok sec" id="glSalta">Saltar pausa</button>';
+    } else {
+      let pw = "";
+      if (x.main) pw = '<div class="gi"><div><label for="glP">Peso (' + u + ')</label><br><input id="glP" type="number" inputmode="decimal" value="' + esc(peso) + '"></div></div>';
+      if (x.baja){ const w = Number(peso) * (1 - a.pct / 100); pw = '<div class="gs" style="margin-top:6px">Peso nuevo: <b>' + (w > 0 ? fmt(w) : "—") + ' ' + u + '</b></div>'; }
+      cuerpo = '<div class="gc"><div class="gl1" style="color:' + (x.ya ? "#22D3EE" : "#A78BFA") + '">' + (x.ya ? "¡Ahora!" : "Serie principal") + '</div><div class="gb">' + esc(x.big) + '</div><div class="gs">' + esc(x.sub) + '</div>' + pw +
+        '<div class="gi"><button id="glM" aria-label="Menos">−</button><div><label for="glR">Reps hechas</label><br><input id="glR" type="number" inputmode="numeric" value="' + vals[i] + '"></div><button id="glMas" aria-label="Más">+</button></div></div>';
+      pie = '<button class="gok" id="glOk">' + (i === st.length - 1 ? "Terminé" : st[i + 1].k === "pausa" ? "Listo · empezar pausa" : "Listo · siguiente") + '</button>';
+    }
+    v.innerHTML = '<div><div class="gt"><span>' + esc(TEC_N[t]) + ' · ' + (fin ? "TERMINADA" : "PASO " + (i + 1) + " DE " + st.length) + '</span><button class="gx" id="glX" aria-label="Salir de la guía">✕</button></div><h2>' + esc(e.n) + '</h2><div class="gd">' + dots + '</div>' + cuerpo + pie + '</div>';
+    document.getElementById("glX").onclick = cierra;
+    if (!fin && x.k === "pausa"){
+      const fin_ = Date.now() + x.seg * 1000; let ult = x.seg + 1;
+      const tic = () => {
+        const q = Math.max(0, Math.ceil((fin_ - Date.now()) / 1000)), el = document.getElementById("glN");
+        if (el) el.textContent = q;
+        if (q !== ult && q > 0 && q <= 3){ pit(660, .12); }
+        ult = q;
+        if (q <= 0){ pit(988, .45); vibra([250, 100, 250]); pasoSig(); }
+      };
+      tI = setInterval(tic, 250);
+      document.getElementById("glSalta").onclick = pasoSig;
+      return;
+    }
+    if (fin){
+      document.getElementById("glOk").onclick = () => {
+        const rs = vals.filter((_, j) => st[j].k === "rep");
+        iPeso.value = peso; iReps.value = t === "cl" ? rs.reduce((p, q) => p + q, 0) : rs[0];
+        if (t !== "cl") iRir.value = "0";
+        const res = TEC_N[t] + ": " + rs.join(" + ");
+        iNota.value = (iNota.value.trim() ? iNota.value.trim() + " · " : "") + res;
+        [iPeso, iReps, iRir, iNota].forEach(el => el.dispatchEvent(new Event("input")));
+        cierra(); bg.click();
+      };
+      return;
+    }
+    const R_ = document.getElementById("glR");
+    R_.oninput = () => { vals[i] = Math.max(0, parseInt(R_.value, 10) || 0); };
+    document.getElementById("glM").onclick = () => { vals[i] = Math.max(0, vals[i] - 1); R_.value = vals[i]; };
+    document.getElementById("glMas").onclick = () => { vals[i] = Math.min(100, vals[i] + 1); R_.value = vals[i]; };
+    document.getElementById("glOk").onclick = () => {
+      const P_ = document.getElementById("glP");
+      if (P_){ peso = P_.value; if (peso === "" || !(Number(peso) >= 0)) return P_.focus(); }
+      if (!(vals[i] >= 1)){ R_.focus(); return; }
+      audio(); pasoSig();
+    };
+  }
+  pinta();
+}
 function abreHoja(html, cerrar){
   cierraHoja();
   const v = document.createElement("div"); v.className = "velo"; v.id = "velo";
